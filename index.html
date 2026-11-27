@@ -1789,14 +1789,19 @@
         const vv = window.visualViewport;
         document.body.style.minHeight = vv.height + 'px';
         document.body.style.height = vv.height + 'px';
-        // Kompaktere Darstellung, wenn Tastatur viel Platz einnimmt
-        if (vv.height < 520) {
-          document.querySelector('header').style.display = 'none';
-          document.querySelector('.container').style.padding = '14px 18px';
-        } else {
-          document.querySelector('header').style.display = '';
-          document.querySelector('.container').style.padding = '';
-        }
+        const isTight = vv.height < 580;
+
+        document.querySelector('header').style.display = isTight ? 'none' : '';
+        document.querySelectorAll('.keypad-hint').forEach(el => el.style.display = isTight ? 'none' : '');
+        document.body.style.padding = isTight ? '6px' : '';
+        document.querySelector('.container').style.padding = isTight ? '10px 14px' : '';
+        document.querySelectorAll('.task-card').forEach(el => {
+          el.style.padding = isTight ? '12px 14px' : '';
+          el.style.marginBottom = isTight ? '10px' : '';
+        });
+        document.querySelectorAll('.action-group').forEach(el => {
+          el.style.marginTop = isTight ? '8px' : '';
+        });
         window.scrollTo(0, 0);
       }
       window.visualViewport.addEventListener('resize', adjustForKeyboard);
