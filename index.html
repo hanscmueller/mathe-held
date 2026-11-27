@@ -591,6 +591,17 @@
           </div>
         </div>
 
+        <!-- Module 4: Kleines 1x1 - 3er-Reihe -->
+        <div class="module-card" data-module="einmaleins_3er" id="card-einmaleins_3er">
+          <div>
+            <div class="module-title">☘️ Kleines 1x1 – 3er-Reihe</div>
+            <div class="module-subtitle">Gezieltes Üben der 3er-Reihe (inkl. Tauschaufgaben).</div>
+          </div>
+          <div class="module-examples">
+            Beispiele: 4 • 3 = 12 | 3 • 7 = 21 | 9 • 3 = 27
+          </div>
+        </div>
+
         <!-- Module 2 -->
         <div class="module-card" data-module="million4" id="card-million4">
           <div>
@@ -796,6 +807,12 @@
         id: 'einmaleins_anfaenger',
         title: 'Kleines 1x1 – Anfänger (2er, 5er, 10er)',
         badge: '⭐ 1x1: 2, 5, 10',
+        repeatPool: []
+      },
+      einmaleins_3er: {
+        id: 'einmaleins_3er',
+        title: 'Kleines 1x1 – 3er-Reihe',
+        badge: '☘️ 1x1: 3er-Reihe',
         repeatPool: []
       },
       million4: {
@@ -1063,11 +1080,31 @@
       };
     }
 
+    // MODUL: Kleines 1x1 - 3er-Reihe
+    function generateTaskEinmaleins3er() {
+      const a = Math.floor(Math.random() * 10) + 1; // 1..10
+      const b = 3;
+      const swap = Math.random() < 0.5;
+      const num1 = swap ? b : a;
+      const num2 = swap ? a : b;
+      return {
+        num1: num1,
+        op: '*',
+        num2: num2,
+        answer: num1 * num2,
+        displayNum1: String(num1),
+        displayOp: '•',
+        displayNum2: String(num2)
+      };
+    }
+
     function generateTask(moduleId) {
       if (moduleId === 'million4') {
         return generateTaskMillion4();
       } else if (moduleId === 'einmaleins_anfaenger') {
         return generateTaskEinmaleinsAnfaenger();
+      } else if (moduleId === 'einmaleins_3er') {
+        return generateTaskEinmaleins3er();
       }
       return generateTaskZehner20();
     }
@@ -1384,6 +1421,7 @@
           let modBadge = '🐣 Bis 20';
           if (r.moduleId === 'million4') modBadge = '🚀 Bis 1.000.000';
           else if (r.moduleId === 'einmaleins_anfaenger') modBadge = '⭐ 1x1 Anfänger';
+          else if (r.moduleId === 'einmaleins_3er') modBadge = '☘️ 1x1 3er-Reihe';
           const roundTimeStr = formatDuration(r.durationMs || 0);
 
           row.innerHTML = `
@@ -1550,7 +1588,14 @@
     // =========================================================================
     const urlParams = new URLSearchParams(window.location.search);
     const testTokenParam = urlParams.get('test');
-    const apiUrlParam = urlParams.get('api');
+    let apiUrlParam = urlParams.get('api');
+    if (!apiUrlParam && urlParams.get('c')) {
+      try {
+        apiUrlParam = atob(urlParams.get('c'));
+      } catch (e) {
+        apiUrlParam = null;
+      }
+    }
 
     let isTestMode = false;
     let testCode = '';
