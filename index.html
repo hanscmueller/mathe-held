@@ -1018,7 +1018,7 @@
         ]
       },
       {
-        id: 'k8', level: 2,
+        id: 'k8', level: 3,
         question: 'Eine Pizza hat d = 30 cm, eine zweite hat d = 20 cm. Welche Aussagen stimmen?',
         options: [
           { text: 'Die große Pizza hat die Fläche 225π cm².', correct: true },
@@ -1035,7 +1035,7 @@
           { text: 'Der Radius beträgt r ≈ 10 cm.', correct: true },
           { text: 'Der Durchmesser beträgt d ≈ 20 cm.', correct: true },
           { text: 'Der Radius beträgt r ≈ 50 cm.', correct: false },
-          { text: 'Der Umfang beträgt u ≈ 300 cm.', correct: false }
+          { text: 'Der Durchmesser beträgt d ≈ 10 cm.', correct: false }
         ]
       },
       {
@@ -1056,16 +1056,6 @@
           { text: 'A_Ring = π · (r₁ − r₂)²', correct: false },
           { text: 'A_Ring = 16π cm²', correct: true },
           { text: 'A_Ring ≈ 48 cm²', correct: true }
-        ]
-      },
-      {
-        id: 'k12', level: 3,
-        question: 'Der Umfang eines Kreises beträgt u = 12π cm. Wie groß ist sein Flächeninhalt? (Rechne mit π ≈ 3)',
-        options: [
-          { text: 'Der Radius ist r = 6 cm.', correct: true },
-          { text: 'Der Flächeninhalt ist A = 36π cm².', correct: true },
-          { text: 'Der Flächeninhalt ist A = 144π cm².', correct: false },
-          { text: 'A ≈ 108 cm²', correct: true }
         ]
       }
     ];
@@ -2021,7 +2011,21 @@
         gameModuleBadge.textContent = MODULES[selectedModuleId]?.badge || selectedModuleId;
 
         currentRoundResults = [];
-        currentRoundTasks = prepareRoundTasks(selectedModuleId);
+        if (Array.isArray(data.tasks) && data.tasks.length > 0) {
+          currentRoundTasks = data.tasks.map((q, idx) => ({
+            type: 'mc',
+            id: q.id,
+            level: q.level,
+            question: q.question,
+            options: q.options,
+            displayNum1: `Frage ${idx + 1}`,
+            displayOp: '(MC)',
+            displayNum2: `Stufe ${q.level}`,
+            answer: q.options.map((o, i) => o.correct ? String.fromCharCode(65 + i) : null).filter(Boolean).join(',')
+          }));
+        } else {
+          currentRoundTasks = prepareRoundTasks(selectedModuleId);
+        }
         currentTaskIndex = 0;
         testStartTimeMs = performance.now();
 
