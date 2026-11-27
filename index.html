@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mathe-Held: Rechen-Trainer für die Grundschule</title>
+  <title>Mathe-Held: Rechen-Trainer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -546,6 +546,74 @@
       color: #1e293b;
       transform: scale(1.04);
     }
+
+    /* Multiple-Choice Styles */
+    .mc-question {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 16px;
+      line-height: 1.4;
+      text-align: left;
+    }
+
+    .mc-options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: left;
+    }
+
+    @media (max-width: 600px) {
+      .mc-options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mc-option {
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.12s ease;
+    }
+
+    .mc-option:hover {
+      border-color: #3b82f6;
+      background: #f8fafc;
+    }
+
+    .mc-option.selected {
+      border-color: #2563eb;
+      background: #eff6ff;
+      color: #1e40af;
+    }
+
+    .mc-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid #94a3b8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    .mc-option.selected .mc-box {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #fff;
+    }
   </style>
 </head>
 
@@ -612,6 +680,18 @@
             Beispiele: 517 &bull; 10 | 60 &bull; 500 | 630 : 7 | 36.000 : 400
           </div>
         </div>
+
+        <!-- Module 5: 10. Klasse Kreisflächen (MC) -->
+        <div class="module-card" data-module="kreise10" id="card-kreise10">
+          <div>
+            <div class="module-title">⭕ 10. Klasse: Kreisflächen (MC)</div>
+            <div class="module-subtitle">5 Multiple-Choice-Fragen zu Flächeninhalten mit Kreisen (auch mehrere Antworten
+              richtig).</div>
+          </div>
+          <div class="module-examples">
+            4 Schwierigkeitsstufen | 4 Antwortmöglichkeiten
+          </div>
+        </div>
       </div>
 
       <div class="action-group">
@@ -670,12 +750,16 @@
       </div>
 
       <div class="task-card">
-        <div class="equation">
+        <div class="equation" id="equation-container">
           <span class="num" id="op-num1">8</span>
           <span class="op" id="op-sign">+</span>
           <span class="num" id="op-num2">5</span>
           <span class="op">=</span>
           <input type="text" id="user-input" class="answer-input" autocomplete="off" autofocus inputmode="numeric">
+        </div>
+        <div id="mc-container" style="display: none;">
+          <div class="mc-question" id="mc-question-text"></div>
+          <div class="mc-options-grid" id="mc-options-grid"></div>
         </div>
       </div>
 
@@ -820,8 +904,144 @@
         title: 'Bis 1.000.000: Großes 1x1 & Stufenzahlen',
         badge: '🚀 Bis 1.000.000 (· & :)',
         repeatPool: []
+      },
+      kreise10: {
+        id: 'kreise10',
+        title: '10. Klasse: Kreisflächen (MC)',
+        badge: '⭕ Kreisflächen (MC)',
+        repeatPool: []
       }
     };
+
+    // =========================================================================
+    // FRAGENKATALOG: 10. Klasse Kreisflächen (10 Fragen, 4 Schwierigkeitsstufen)
+    // Hier können die Platzhalter-Fragen und -Antworten direkt gepflegt werden.
+    // =========================================================================
+    const KREISE10_CATALOG = [
+      // Stufe 1 (leicht)
+      {
+        id: 'k1', level: 1,
+        question: 'Welche Formeln berechnen den Flächeninhalt A eines Kreises korrekt?',
+        options: [
+          { text: 'A = π · r²', correct: true },
+          { text: 'A = 2 · π · r', correct: false },
+          { text: 'A = (π / 4) · d²', correct: true },
+          { text: 'A = π · d', correct: false }
+        ]
+      },
+      {
+        id: 'k2', level: 1,
+        question: 'Ein Kreis hat den Radius r = 5 cm. Welche Aussagen zum Flächeninhalt stimmen? (Rechne mit π ≈ 3)',
+        options: [
+          { text: 'A = 25π cm²', correct: true },
+          { text: 'A ≈ 75 cm²', correct: true },
+          { text: 'A ≈ 30 cm²', correct: false },
+          { text: 'A = 10π cm²', correct: false }
+        ]
+      },
+      {
+        id: 'k3', level: 1,
+        question: 'Ein Kreis hat den Durchmesser d = 8 cm. Welche Werte sind richtig? (Rechne mit π ≈ 3)',
+        options: [
+          { text: 'r = 4 cm', correct: true },
+          { text: 'A = 16π cm²', correct: true },
+          { text: 'A = 64π cm²', correct: false },
+          { text: 'A ≈ 48 cm²', correct: true }
+        ]
+      },
+      {
+        id: 'k4', level: 1,
+        question: 'Welche Einheiten sind gültige Einheiten für einen Flächeninhalt?',
+        options: [
+          { text: 'cm²', correct: true },
+          { text: 'cm', correct: false },
+          { text: 'm²', correct: true },
+          { text: 'cm³', correct: false }
+        ]
+      },
+      // Stufe 2 (mittel-leicht)
+      {
+        id: 'k5', level: 2,
+        question: 'Der Radius eines Kreises wird verdoppelt (r_neu = 2 · r). Wie ändert sich der Flächeninhalt?',
+        options: [
+          { text: 'Er verdoppelt sich.', correct: false },
+          { text: 'Er vervierfacht sich.', correct: true },
+          { text: 'Er steigt auf 400 % des ursprünglichen Wertes.', correct: true },
+          { text: 'Er steigt um das 8-Fache.', correct: false }
+        ]
+      },
+      {
+        id: 'k6', level: 2,
+        question: 'Ein Halbkreis hat den Radius r = 6 cm. Wie groß ist sein Flächeninhalt? (Rechne mit π ≈ 3)',
+        options: [
+          { text: 'A = 18π cm²', correct: true },
+          { text: 'A = 36π cm²', correct: false },
+          { text: 'A ≈ 54 cm²', correct: true },
+          { text: 'A ≈ 108 cm²', correct: false }
+        ]
+      },
+      {
+        id: 'k7', level: 2,
+        question: 'Ein Viertelkreis hat den Radius r = 4 cm. Welche Angaben passen zum Flächeninhalt? (Rechne mit π ≈ 3)',
+        options: [
+          { text: 'A = 4π cm²', correct: true },
+          { text: 'A = 16π cm²', correct: false },
+          { text: 'A ≈ 12 cm²', correct: true },
+          { text: 'A = 8π cm²', correct: false }
+        ]
+      },
+      {
+        id: 'k8', level: 2,
+        question: 'Eine Pizza hat d = 30 cm, eine zweite hat d = 20 cm. Welche Aussagen stimmen?',
+        options: [
+          { text: 'Die große Pizza hat die Fläche 225π cm².', correct: true },
+          { text: 'Die kleine Pizza hat die Fläche 100π cm².', correct: true },
+          { text: 'Die große Pizza ist genau 1,5-mal so groß wie die kleine.', correct: false },
+          { text: 'Die große Pizza ist mehr als doppelt so groß wie die kleine.', correct: true }
+        ]
+      },
+      // Stufe 3 (mittel-schwer)
+      {
+        id: 'k9', level: 3,
+        question: 'Ein Kreis hat den Flächeninhalt A ≈ 300 cm². Welche Aussagen stimmen? (Rechne mit π ≈ 3)',
+        options: [
+          { text: 'Der Radius beträgt r ≈ 10 cm.', correct: true },
+          { text: 'Der Durchmesser beträgt d ≈ 20 cm.', correct: true },
+          { text: 'Der Radius beträgt r ≈ 50 cm.', correct: false },
+          { text: 'Der Umfang beträgt u ≈ 300 cm.', correct: false }
+        ]
+      },
+      {
+        id: 'k10', level: 3,
+        question: 'Ein Kreis hat den Flächeninhalt A ≈ 75 cm². Wie berechnet man den Radius r? (Rechne mit π ≈ 3)',
+        options: [
+          { text: 'r = √(A / π)', correct: true },
+          { text: 'r = A / (2 · π)', correct: false },
+          { text: 'r ≈ 5 cm', correct: true },
+          { text: 'r ≈ 25 cm', correct: false }
+        ]
+      },
+      {
+        id: 'k11', level: 3,
+        question: 'Ein Kreisring hat r₁ = 5 cm und r₂ = 3 cm. Welche Aussagen stimmen? (Rechne mit π ≈ 3)',
+        options: [
+          { text: 'A_Ring = π · (r₁² − r₂²)', correct: true },
+          { text: 'A_Ring = π · (r₁ − r₂)²', correct: false },
+          { text: 'A_Ring = 16π cm²', correct: true },
+          { text: 'A_Ring ≈ 48 cm²', correct: true }
+        ]
+      },
+      {
+        id: 'k12', level: 3,
+        question: 'Der Umfang eines Kreises beträgt u = 12π cm. Wie groß ist sein Flächeninhalt? (Rechne mit π ≈ 3)',
+        options: [
+          { text: 'Der Radius ist r = 6 cm.', correct: true },
+          { text: 'Der Flächeninhalt ist A = 36π cm².', correct: true },
+          { text: 'Der Flächeninhalt ist A = 144π cm².', correct: false },
+          { text: 'A ≈ 108 cm²', correct: true }
+        ]
+      }
+    ];
 
     let selectedModuleId = 'zehner20';
 
@@ -1113,8 +1333,51 @@
       return `${task.num1} ${task.op} ${task.num2}`;
     }
 
-    // Build the 10 tasks for the next round
+    function getRoundSize(moduleId) {
+      return moduleId === 'kreise10' ? 5 : TASKS_PER_ROUND;
+    }
+
+    function prepareKreise10Tasks() {
+      // Aus jeder Schwierigkeitsstufe gezielt wählen: 1x Stufe 1, 2x Stufe 2, 1x Stufe 3, 1x Stufe 4
+      const pickRandom = (arr, count) => {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy.slice(0, count);
+      };
+
+      const selected = [
+        ...pickRandom(KREISE10_CATALOG.filter(q => q.level === 1), 2),
+        ...pickRandom(KREISE10_CATALOG.filter(q => q.level === 2), 2),
+        ...pickRandom(KREISE10_CATALOG.filter(q => q.level === 3), 1)
+      ];
+
+      // Reihenfolge der 5 Fragen mischen
+      for (let i = selected.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [selected[i], selected[j]] = [selected[j], selected[i]];
+      }
+
+      return selected.map((q, idx) => ({
+        type: 'mc',
+        id: q.id,
+        level: q.level,
+        question: q.question,
+        options: q.options,
+        displayNum1: `Frage ${idx + 1}`,
+        displayOp: '(MC)',
+        displayNum2: `Stufe ${q.level}`,
+        answer: q.options.map((o, i) => o.correct ? String.fromCharCode(65 + i) : null).filter(Boolean).join(',')
+      }));
+    }
+
+    // Build the tasks for the next round
     function prepareRoundTasks(moduleId) {
+      if (moduleId === 'kreise10') {
+        return prepareKreise10Tasks();
+      }
       const activeModule = MODULES[moduleId];
       const tasks = [];
       const usedKeys = new Set();
@@ -1164,40 +1427,88 @@
       showScreen('screen-game');
     }
 
+    let currentMcSelection = new Set();
+
+    function renderTaskUI(task) {
+      const eqContainer = document.getElementById('equation-container');
+      const mcContainer = document.getElementById('mc-container');
+      if (task.type === 'mc') {
+        eqContainer.style.display = 'none';
+        mcContainer.style.display = 'block';
+        currentMcSelection = new Set();
+        document.getElementById('mc-question-text').textContent = task.question;
+        const grid = document.getElementById('mc-options-grid');
+        grid.innerHTML = '';
+        task.options.forEach((opt, idx) => {
+          const btn = document.createElement('div');
+          btn.className = 'mc-option';
+          btn.innerHTML = `<span class="mc-box"></span><span>${opt.text}</span>`;
+          btn.addEventListener('click', () => {
+            if (currentMcSelection.has(idx)) {
+              currentMcSelection.delete(idx);
+              btn.classList.remove('selected');
+              btn.querySelector('.mc-box').textContent = '';
+            } else {
+              currentMcSelection.add(idx);
+              btn.classList.add('selected');
+              btn.querySelector('.mc-box').textContent = '✓';
+            }
+          });
+          grid.appendChild(btn);
+        });
+      } else {
+        mcContainer.style.display = 'none';
+        eqContainer.style.display = 'flex';
+        opNum1El.textContent = task.displayNum1;
+        opSignEl.textContent = task.displayOp;
+        opNum2El.textContent = task.displayNum2;
+        userInputEl.value = '';
+        userInputEl.focus();
+      }
+    }
+
     // Show current task and start timer
     function showTask() {
       const task = currentRoundTasks[currentTaskIndex];
-      opNum1El.textContent = task.displayNum1;
-      opSignEl.textContent = task.displayOp;
-      opNum2El.textContent = task.displayNum2;
-      userInputEl.value = '';
+      const roundSize = currentRoundTasks.length;
+      renderTaskUI(task);
 
       taskNumDisplay.textContent = currentTaskIndex + 1;
-      const progressPercent = ((currentTaskIndex) / TASKS_PER_ROUND) * 100;
+      document.getElementById('task-meta-span').textContent = `Aufgabe ${currentTaskIndex + 1} / ${roundSize}`;
+      const progressPercent = (currentTaskIndex / roundSize) * 100;
       progressFillEl.style.width = `${progressPercent}%`;
 
       taskStartTime = performance.now();
-      userInputEl.focus();
     }
 
     // Submit Answer
     function submitAnswer() {
-      const rawInput = userInputEl.value.trim().replace(/\./g, ''); // ignore thousand separators if typed
-      if (rawInput === '') {
-        userInputEl.focus();
-        return;
+      const currentTask = currentRoundTasks[currentTaskIndex];
+      let userAnswerDisplay = '';
+      let isCorrect = false;
+
+      if (currentTask.type === 'mc') {
+        if (currentMcSelection.size === 0) return;
+        const selectedArr = Array.from(currentMcSelection).sort((a, b) => a - b);
+        userAnswerDisplay = selectedArr.map(i => String.fromCharCode(65 + i)).join(',');
+        isCorrect = (userAnswerDisplay === currentTask.answer);
+      } else {
+        const rawInput = userInputEl.value.trim().replace(/\./g, ''); // ignore thousand separators if typed
+        if (rawInput === '') {
+          userInputEl.focus();
+          return;
+        }
+        const userNum = parseInt(rawInput, 10);
+        if (isNaN(userNum)) return;
+        userAnswerDisplay = userNum;
+        isCorrect = (userNum === currentTask.answer);
       }
 
-      const userNum = parseInt(rawInput, 10);
-      if (isNaN(userNum)) return;
-
       const durationMs = Math.round(performance.now() - taskStartTime);
-      const currentTask = currentRoundTasks[currentTaskIndex];
-      const isCorrect = (userNum === currentTask.answer);
 
       currentRoundResults.push({
         task: currentTask,
-        userAnswer: userNum,
+        userAnswer: userAnswerDisplay,
         isCorrect: isCorrect,
         durationMs: durationMs,
         durationSec: (durationMs / 1000).toFixed(1)
@@ -1226,7 +1537,7 @@
       if (durationMs > rec.maxDurationMs) rec.maxDurationMs = durationMs;
 
       currentTaskIndex++;
-      if (currentTaskIndex < TASKS_PER_ROUND) {
+      if (currentTaskIndex < currentRoundTasks.length) {
         showTask();
       } else {
         progressFillEl.style.width = '100%';
@@ -1422,6 +1733,7 @@
           if (r.moduleId === 'million4') modBadge = '🚀 Bis 1.000.000';
           else if (r.moduleId === 'einmaleins_anfaenger') modBadge = '⭐ 1x1 Anfänger';
           else if (r.moduleId === 'einmaleins_3er') modBadge = '☘️ 1x1 3er-Reihe';
+          else if (r.moduleId === 'kreise10') modBadge = '⭕ Kreisflächen (MC)';
           const roundTimeStr = formatDuration(r.durationMs || 0);
 
           row.innerHTML = `
@@ -1690,15 +2002,12 @@
 
     function showTestTask() {
       const task = currentRoundTasks[currentTaskIndex];
-      opNum1El.textContent = task.displayNum1;
-      opSignEl.textContent = task.displayOp;
-      opNum2El.textContent = task.displayNum2;
-      userInputEl.value = '';
-      document.getElementById('task-meta-span').textContent = `Aufgabe ${currentTaskIndex + 1} / ${TASKS_PER_ROUND}`;
-      const pct = (currentTaskIndex / TASKS_PER_ROUND) * 100;
+      const roundSize = currentRoundTasks.length;
+      renderTaskUI(task);
+      document.getElementById('task-meta-span').textContent = `Aufgabe ${currentTaskIndex + 1} / ${roundSize}`;
+      const pct = (currentTaskIndex / roundSize) * 100;
       progressFillEl.style.width = `${pct}%`;
       taskStartTime = performance.now();
-      userInputEl.focus();
     }
 
     // Im Test-Modus submitAnswer überschreiben/erweitern
@@ -1709,27 +2018,38 @@
       }
       if (testRemainingSec <= 0) return;
 
-      const rawInput = userInputEl.value.trim().replace(/\./g, '');
-      if (rawInput === '') {
-        userInputEl.focus();
-        return;
-      }
-      const userNum = parseInt(rawInput, 10);
-      if (isNaN(userNum)) return;
-
       const currentTask = currentRoundTasks[currentTaskIndex];
-      const isCorrect = (userNum === currentTask.answer);
+      let userAnswerDisplay = '';
+      let isCorrect = false;
+
+      if (currentTask.type === 'mc') {
+        if (currentMcSelection.size === 0) return;
+        const selectedArr = Array.from(currentMcSelection).sort((a, b) => a - b);
+        userAnswerDisplay = selectedArr.map(i => String.fromCharCode(65 + i)).join(',');
+        isCorrect = (userAnswerDisplay === currentTask.answer);
+      } else {
+        const rawInput = userInputEl.value.trim().replace(/\./g, '');
+        if (rawInput === '') {
+          userInputEl.focus();
+          return;
+        }
+        const userNum = parseInt(rawInput, 10);
+        if (isNaN(userNum)) return;
+        userAnswerDisplay = userNum;
+        isCorrect = (userNum === currentTask.answer);
+      }
+
       const durationMs = Math.round(performance.now() - taskStartTime);
 
       currentRoundResults.push({
         task: currentTask,
-        userAnswer: userNum,
+        userAnswer: userAnswerDisplay,
         isCorrect: isCorrect,
         durationMs: durationMs
       });
 
       currentTaskIndex++;
-      if (currentTaskIndex < TASKS_PER_ROUND) {
+      if (currentTaskIndex < currentRoundTasks.length) {
         showTestTask();
       } else {
         clearInterval(testTimerInterval);
