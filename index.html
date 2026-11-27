@@ -558,7 +558,7 @@
 
     <header>
       <h1>🧮 Mathe-Held</h1>
-      <p class="subtitle" id="global-subtitle">Der smarte Rechen-Trainer für Grundschüler</p>
+      <p class="subtitle" id="global-subtitle">Der smarte Rechen-Trainer</p>
     </header>
 
     <!-- SCREEN 1: MODULE SELECTION SCREEN -->
@@ -1529,16 +1529,21 @@
 
     document.addEventListener('fullscreenchange', updateFullscreenButton);
 
-    // Auto-enter fullscreen upon the very first user interaction (click/keypress)
-    function autoEnterFullscreenOnce() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => { });
+    // Auto-enter fullscreen upon the very first user interaction (Desktop only; iPadOS Chrome crashes on requestFullscreen)
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!isIOS) {
+      function autoEnterFullscreenOnce() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => { });
+        }
+        document.removeEventListener('click', autoEnterFullscreenOnce);
+        document.removeEventListener('keydown', autoEnterFullscreenOnce);
       }
-      document.removeEventListener('click', autoEnterFullscreenOnce);
-      document.removeEventListener('keydown', autoEnterFullscreenOnce);
+      document.addEventListener('click', autoEnterFullscreenOnce);
+      document.addEventListener('keydown', autoEnterFullscreenOnce);
+    } else {
+      btnFullscreen.style.display = 'none';
     }
-    document.addEventListener('click', autoEnterFullscreenOnce);
-    document.addEventListener('keydown', autoEnterFullscreenOnce);
 
     // =========================================================================
     // TEST-MODUS (über URL ?test=TOKEN&api=URL)
