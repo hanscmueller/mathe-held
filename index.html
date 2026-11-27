@@ -1754,14 +1754,23 @@
         if (data.ok && data.active === 0) {
           hintEl.textContent = '';
           gridEl.innerHTML = '';
+
+          // 3 langsamste Aufgaben ermitteln
+          const sortedByTime = [...currentRoundResults].sort((a, b) => b.durationMs - a.durationMs);
+          const slowestSet = new Set(sortedByTime.slice(0, 3));
+
           currentRoundResults.forEach((resItem, idx) => {
             const itemDiv = document.createElement('div');
             itemDiv.className = `review-item ${resItem.isCorrect ? 'is-correct' : 'is-wrong'}`;
             const taskEq = `${idx + 1}. ${resItem.task.displayNum1} ${resItem.task.displayOp} ${resItem.task.displayNum2} = `;
             const sec = (resItem.durationMs / 1000).toFixed(1);
+            const isSlow = slowestSet.has(resItem);
+            const timeHtml = isSlow
+              ? `<span class="slow-badge" title="Etwas mehr Bedenkzeit">⏱ ${sec}s</span>`
+              : `<span class="time-badge">${sec}s</span>`;
             const rightPart = resItem.isCorrect
-              ? `<div class="review-details"><span class="badge-right">✓ ${formatNum(resItem.userAnswer)}</span><span class="time-badge">${sec}s</span></div>`
-              : `<div class="review-details"><span class="badge-wrong">✗ ${formatNum(resItem.userAnswer)}</span><span class="badge-right">Richtig: ${formatNum(resItem.task.answer)}</span><span class="time-badge">${sec}s</span></div>`;
+              ? `<div class="review-details"><span class="badge-right">✓ ${formatNum(resItem.userAnswer)}</span>${timeHtml}</div>`
+              : `<div class="review-details"><span class="badge-wrong">✗ ${formatNum(resItem.userAnswer)}</span><span class="badge-right">Richtig: ${formatNum(resItem.task.answer)}</span>${timeHtml}</div>`;
             itemDiv.innerHTML = `<div class="review-eq"><span>${taskEq}</span></div>${rightPart}`;
             gridEl.appendChild(itemDiv);
           });
