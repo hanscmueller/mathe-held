@@ -1594,7 +1594,7 @@
         gameModuleBadge.textContent = MODULES[selectedModuleId]?.badge || selectedModuleId;
 
         currentRoundResults = [];
-        currentRoundTasks = [generateTask(selectedModuleId)];
+        currentRoundTasks = prepareRoundTasks(selectedModuleId);
         currentTaskIndex = 0;
         testStartTimeMs = performance.now();
 
@@ -1627,9 +1627,9 @@
       opSignEl.textContent = task.displayOp;
       opNum2El.textContent = task.displayNum2;
       userInputEl.value = '';
-      document.getElementById('task-meta-span').textContent = `Aufgaben: ${currentRoundResults.length}`;
-      const pct = ((testDurationSec - testRemainingSec) / testDurationSec) * 100;
-      progressFillEl.style.width = `${Math.min(100, pct)}%`;
+      document.getElementById('task-meta-span').textContent = `Aufgabe ${currentTaskIndex + 1} / ${TASKS_PER_ROUND}`;
+      const pct = (currentTaskIndex / TASKS_PER_ROUND) * 100;
+      progressFillEl.style.width = `${pct}%`;
       taskStartTime = performance.now();
       userInputEl.focus();
     }
@@ -1661,9 +1661,14 @@
         durationMs: durationMs
       });
 
-      currentRoundTasks.push(generateTask(selectedModuleId));
       currentTaskIndex++;
-      showTestTask();
+      if (currentTaskIndex < TASKS_PER_ROUND) {
+        showTestTask();
+      } else {
+        clearInterval(testTimerInterval);
+        progressFillEl.style.width = '100%';
+        finishTestMode();
+      }
     };
 
     async function finishTestMode() {
@@ -1683,6 +1688,10 @@
         mistakes: mistakes
       };
 
+      const doneHeading = screenTestDone.querySelector('h2');
+      if (doneHeading) {
+        doneHeading.textContent = (total >= TASKS_PER_ROUND) ? 'Test abgeschlossen! 🎉' : 'Zeit abgelaufen!';
+      }
       document.getElementById('test-done-score').textContent = `${correct} von ${total} richtig`;
       [screenModules, screenGame, screenSummary, screenStats, screenTestLogin].forEach(s => s.classList.remove('active'));
       screenTestDone.classList.add('active');
