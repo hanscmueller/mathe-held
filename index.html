@@ -1782,6 +1782,26 @@
         hintEl.style.color = '#dc2626';
       }
     });
+
+    // Bildschirmtastatur (iPad/Tablet): Inhalt oberhalb der Tastatur zentrieren
+    if (window.visualViewport) {
+      function adjustForKeyboard() {
+        const vv = window.visualViewport;
+        document.body.style.minHeight = vv.height + 'px';
+        document.body.style.height = vv.height + 'px';
+        // Kompaktere Darstellung, wenn Tastatur viel Platz einnimmt
+        if (vv.height < 520) {
+          document.querySelector('header').style.display = 'none';
+          document.querySelector('.container').style.padding = '14px 18px';
+        } else {
+          document.querySelector('header').style.display = '';
+          document.querySelector('.container').style.padding = '';
+        }
+        window.scrollTo(0, 0);
+      }
+      window.visualViewport.addEventListener('resize', adjustForKeyboard);
+      window.visualViewport.addEventListener('scroll', adjustForKeyboard);
+    }
   </script>
 </body>
 
