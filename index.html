@@ -1566,6 +1566,19 @@
     const testLoginError = document.getElementById('test-login-error');
     const testTimerBadge = document.getElementById('test-timer-badge');
 
+    function getDeviceId() {
+      try {
+        let id = localStorage.getItem('matheheld_device_id');
+        if (!id) {
+          id = 'dev_' + Math.random().toString(36).substring(2, 10);
+          localStorage.setItem('matheheld_device_id', id);
+        }
+        return id;
+      } catch (e) {
+        return 'dev_anon';
+      }
+    }
+
     if (testTokenParam && apiUrlParam) {
       isTestMode = true;
       [screenModules, screenGame, screenSummary, screenStats, screenTestDone].forEach(s => s.classList.remove('active'));
@@ -1694,7 +1707,8 @@
         correct: correct,
         total: total,
         duration_ms: totalDurationMs,
-        mistakes: mistakes
+        mistakes: mistakes,
+        device_id: getDeviceId()
       };
 
       const doneHeading = screenTestDone.querySelector('h2');
