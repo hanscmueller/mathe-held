@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mathe-Held: Rechen-Trainer für die Grundschule</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@700;800;900&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #f0f7ff;
+      --card-bg: #ffffff;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent-yellow: #fef08a;
+      --accent-orange: #fb923c;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --error: #b91c1c;
+      --error-bg: #fee2e2;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #e0f2fe, #f8fafc);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 860px;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px 28px;
+      position: relative;
+      border: 4px solid #e2e8f0;
+      text-align: center;
+    }
+
+    /* Header */
+    header {
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 2.1rem;
+      color: #3b82f6;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .subtitle {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Screen Management */
+    .screen {
+      display: none;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: scale(0.98);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Buttons */
+    .btn {
+      background: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 9999px;
+      padding: 13px 28px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #1d4ed8;
+      transition: all 0.1s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      background: #2563eb;
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #1d4ed8;
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #1d4ed8;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+      box-shadow: 0 4px 0 #cbd5e1;
+      font-size: 1.05rem;
+      padding: 11px 22px;
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+      box-shadow: 0 6px 0 #cbd5e1;
+    }
+
+    .btn-secondary:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #cbd5e1;
+    }
+
+    .btn-green {
+      background: #22c55e;
+      box-shadow: 0 5px 0 #15803d;
+    }
+
+    .btn-green:hover {
+      background: #16a34a;
+      box-shadow: 0 7px 0 #15803d;
+    }
+
+    .btn-purple {
+      background: #8b5cf6;
+      box-shadow: 0 5px 0 #6d28d9;
+    }
+
+    .btn-purple:hover {
+      background: #7c3aed;
+      box-shadow: 0 7px 0 #6d28d9;
+    }
+
+    /* Progress bar */
+    .progress-bar-container {
+      background: #e2e8f0;
+      border-radius: 9999px;
+      height: 16px;
+      width: 100%;
+      overflow: hidden;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .progress-fill {
+      background: linear-gradient(90deg, #38bdf8, #3b82f6);
+      height: 100%;
+      width: 0%;
+      transition: width 0.25s ease;
+      border-radius: 9999px;
+    }
+
+    .meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .badge {
+      background: #fef3c7;
+      color: #b45309;
+      padding: 4px 12px;
+      border-radius: 12px;
+      border: 2px solid #fde68a;
+    }
+
+    .badge-module {
+      background: #e0e7ff;
+      color: #4338ca;
+      padding: 4px 12px;
+      border-radius: 12px;
+      border: 2px solid #c7d2fe;
+    }
+
+    /* Module Selection Screen */
+    .module-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 20px 0;
+      text-align: left;
+    }
+
+    @media (max-width: 680px) {
+      .module-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .module-card {
+      background: #ffffff;
+      border: 3px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 20px 18px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .module-card:hover {
+      border-color: #3b82f6;
+      transform: translateY(-3px);
+      box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.15);
+    }
+
+    .module-card.selected {
+      border-color: #3b82f6;
+      background: #eff6ff;
+    }
+
+    .module-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #1e293b;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .module-subtitle {
+      font-size: 0.95rem;
+      color: #64748b;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .module-examples {
+      background: #f8fafc;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      color: #3b82f6;
+      font-weight: 700;
+      border: 1px dashed #cbd5e1;
+    }
+
+    /* Task Card */
+    .task-card {
+      background: #f8fafc;
+      border: 3px dashed #cbd5e1;
+      border-radius: 20px;
+      padding: 26px 20px;
+      margin-bottom: 20px;
+    }
+
+    .equation {
+      font-size: 3.2rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .num {
+      color: #1e293b;
+    }
+
+    .op {
+      color: #f97316;
+    }
+
+    .answer-input {
+      width: 220px;
+      height: 72px;
+      font-size: 2.8rem;
+      font-weight: 800;
+      text-align: center;
+      border: 4px solid #3b82f6;
+      border-radius: 16px;
+      background: #fff;
+      color: #1e293b;
+      outline: none;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+      transition: border-color 0.15s ease, transform 0.1s ease;
+      -moz-appearance: textfield;
+    }
+
+    .answer-input::-webkit-outer-spin-button,
+    .answer-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .answer-input:focus {
+      border-color: #2563eb;
+      transform: scale(1.03);
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+    }
+
+    .keypad-hint {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-top: 14px;
+    }
+
+    /* Round Summary Card */
+    .summary-card {
+      background: #f8fafc;
+      border-radius: 20px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      border: 2px solid #e2e8f0;
+    }
+
+    .summary-score {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #2563eb;
+      margin: 6px 0;
+    }
+
+    .star-display {
+      font-size: 2.2rem;
+      margin-bottom: 4px;
+    }
+
+    /* 2-Column Grid for Review - Compact, No Scrolling needed */
+    .review-grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+      text-align: left;
+    }
+
+    @media (max-width: 680px) {
+      .review-grid-2col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .review-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: white;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: 2px solid #e2e8f0;
+      min-height: 48px;
+    }
+
+    .review-item.is-correct {
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+    }
+
+    .review-item.is-wrong {
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .review-eq {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .review-details {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .badge-right {
+      color: #15803d;
+      background: #dcfce7;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .badge-wrong {
+      color: #b91c1c;
+      background: #fee2e2;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .time-badge {
+      color: #475569;
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .slow-badge {
+      color: #c2410c;
+      background: #ffedd5;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid #fed7aa;
+    }
+
+    /* Repeat Pool Info */
+    .repeat-pool-info {
+      background: #eff6ff;
+      border: 2px dashed #93c5fd;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-top: 14px;
+      color: #1e40af;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .stat-box {
+      background: white;
+      padding: 14px;
+      border-radius: 16px;
+      border: 2px solid #e2e8f0;
+      text-align: center;
+    }
+
+    .stat-box .val {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .stat-box .lbl {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.95rem;
+    }
+
+    .history-table th,
+    .history-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: center;
+    }
+
+    .history-table th {
+      color: #64748b;
+      font-weight: 700;
+      background: #f1f5f9;
+    }
+
+    .action-group {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    /* Fullscreen Toggle Button */
+    .fullscreen-btn {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    .fullscreen-btn:hover {
+      background: #e2e8f0;
+      color: #1e293b;
+      transform: scale(1.04);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <button id="btn-toggle-fullscreen" class="fullscreen-btn" title="Vollbild an/aus (F11)">
+      <span id="fullscreen-icon">⛶</span> <span id="fullscreen-text">Vollbild</span>
+    </button>
+
+    <header>
+      <h1>🧮 Mathe-Held</h1>
+      <p class="subtitle" id="global-subtitle">Der smarte Rechen-Trainer für Grundschüler</p>
+    </header>
+
+    <!-- SCREEN 1: MODULE SELECTION SCREEN -->
+    <div id="screen-modules" class="screen active">
+      <div style="margin-bottom: 14px;">
+        <h2 style="font-size: 1.6rem; color: #1e293b; margin-bottom: 4px;">Wähle dein Rechen-Thema 🎯</h2>
+        <p style="color: #64748b;">Wähle das Modul aus, das du heute üben möchtest:</p>
+      </div>
+
+      <div class="module-grid">
+        <!-- Module 1 -->
+        <div class="module-card selected" data-module="zehner20" id="card-zehner20">
+          <div>
+            <div class="module-title">🐣 1. &amp; 2. Klasse: Bis 20</div>
+            <div class="module-subtitle">Plus und Minus im 20er-Raum – immer mit Zehnerübergang.</div>
+          </div>
+          <div class="module-examples">
+            Beispiele: 8 + 5 = 13 | 14 - 6 = 8
+          </div>
+        </div>
+
+        <!-- Module 3: Kleines 1x1 - Anfänger -->
+        <div class="module-card" data-module="einmaleins_anfaenger" id="card-einmaleins_anfaenger">
+          <div>
+            <div class="module-title">⭐ Kleines 1x1 – Anfänger</div>
+            <div class="module-subtitle">Grundlagen des Einmaleins: die Reihen von 2, 5 und 10.</div>
+          </div>
+          <div class="module-examples">
+            Beispiele: 4 • 2 = 8 | 7 • 5 = 35 | 6 • 10 = 60
+          </div>
+        </div>
+
+        <!-- Module 2 -->
+        <div class="module-card" data-module="million4" id="card-million4">
+          <div>
+            <div class="module-title">🚀 4. Klasse: Bis 1.000.000</div>
+            <div class="module-subtitle">Mal- und Geteiltaufgaben mit Stufenzahlen &amp; großen Nullen.</div>
+          </div>
+          <div class="module-examples">
+            Beispiele: 517 &bull; 10 | 60 &bull; 500 | 630 : 7 | 36.000 : 400
+          </div>
+        </div>
+      </div>
+
+      <div class="action-group">
+        <button class="btn btn-green" id="btn-start-selected-module">Runde starten ▶</button>
+        <button class="btn btn-secondary" id="btn-view-stats-menu">Sitzungs-Statistik 📊</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 1B: TEST LOGIN SCREEN (via QR / URL ?test=...) -->
+    <div id="screen-test-login" class="screen">
+      <div class="task-card" style="margin-top: 10px;">
+        <div style="font-size: 3.5rem; margin-bottom: 8px;">📝</div>
+        <h2 style="font-size: 1.7rem; margin-bottom: 8px; color: #1e293b;">Klassen-Test</h2>
+        <p style="font-size: 1.1rem; color: #475569; margin-bottom: 18px;">
+          Gib deine <strong>3-stellige Nummer</strong> von der Tafel ein:
+        </p>
+        <input type="text" id="test-code-input" class="answer-input" style="width: 160px; letter-spacing: 6px;"
+          maxlength="4" autocomplete="off" inputmode="numeric" placeholder="---">
+        <p id="test-login-error" style="color: #dc2626; font-weight: 700; margin-top: 12px; min-height: 24px;"></p>
+      </div>
+      <div class="action-group">
+        <button class="btn btn-green" id="btn-start-test">Test starten ▶</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 1C: TEST DONE SCREEN -->
+    <div id="screen-test-done" class="screen">
+      <div class="summary-card">
+        <div style="font-size: 3.5rem; margin-bottom: 8px;">🏁</div>
+        <h2 style="font-size: 1.8rem; color: #1e293b;">Zeit abgelaufen!</h2>
+        <div id="test-done-score" class="summary-score">0 von 0</div>
+        <p id="test-submit-status" style="font-size: 1.15rem; font-weight: 700; margin-top: 10px; color: #2563eb;">
+          ⏳ Ergebnis wird übertragen...
+        </p>
+      </div>
+      <div class="action-group">
+        <button class="btn btn-green" id="btn-retry-submit" style="display: none;">Erneut senden 🔄</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: GAME SCREEN -->
+    <div id="screen-game" class="screen">
+      <div class="meta-bar">
+        <span id="game-module-badge" class="badge-module">Bis 20</span>
+        <span id="round-meta-span">Runde <span id="current-round-num" class="badge">1</span></span>
+        <span id="task-meta-span">Aufgabe <span id="task-num-display" style="color: #3b82f6;">1</span> / 10</span>
+        <span id="test-timer-badge" class="badge"
+          style="display: none; background: #fee2e2; color: #b91c1c; border-color: #fecaca;">⏱ 03:00</span>
+      </div>
+
+      <div class="progress-bar-container">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <div class="task-card">
+        <div class="equation">
+          <span class="num" id="op-num1">8</span>
+          <span class="op" id="op-sign">+</span>
+          <span class="num" id="op-num2">5</span>
+          <span class="op">=</span>
+          <input type="text" id="user-input" class="answer-input" autocomplete="off" autofocus inputmode="numeric">
+        </div>
+      </div>
+
+      <div class="action-group">
+        <button class="btn btn-green" id="btn-submit-answer">Weiter (Enter) ➔</button>
+      </div>
+      <p class="keypad-hint">Tippe das Ergebnis ein und drücke <strong>Enter</strong> für die nächste Aufgabe.</p>
+    </div>
+
+    <!-- SCREEN 3: ROUND SUMMARY SCREEN (2 COLUMNS WITHOUT SCROLLING) -->
+    <div id="screen-summary" class="screen">
+      <div class="summary-card">
+        <div id="summary-stars" class="star-display">⭐⭐⭐</div>
+        <h2 id="summary-headline" style="font-size: 1.8rem;">Runde beendet!</h2>
+        <div id="summary-score" class="summary-score">9 / 10</div>
+        <div id="summary-time" style="font-size: 1.15rem; font-weight: 700; color: #475569; margin-bottom: 6px;">⏱
+          Gesamtzeit: 0:42 Min. (Ø 4.2s pro Aufgabe)</div>
+        <p id="summary-subtext" style="font-size: 1.05rem; color: #64748b;">Super gerechnet!</p>
+
+        <!-- 2-COLUMN REVIEW GRID (5 on left, 5 on right) -->
+        <div class="review-grid-2col" id="review-grid">
+          <!-- Dynamically populated 10 items -->
+        </div>
+
+        <div id="repeat-info" class="repeat-pool-info" style="display: none;">
+          🎯 Aufgaben mit Fehlern oder längerer Bedenkzeit wurden für kommende Runden gemerkt!
+        </div>
+      </div>
+
+      <div class="action-group">
+        <button class="btn btn-green" id="btn-next-round">Noch eine Runde üben ▶</button>
+        <button class="btn btn-purple" id="btn-change-module">Anderes Modul wählen 🔀</button>
+        <button class="btn btn-secondary" id="btn-view-stats-summary">Statistik 📊</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: SESSION STATISTICS SCREEN -->
+    <div id="screen-stats" class="screen">
+      <h2 style="font-size: 1.7rem; margin-bottom: 10px; color: #1e293b;">Sitzungs-Statistik 📊</h2>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="val" id="stat-rounds-count">0</div>
+          <div class="lbl">Gespielte Runden</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="stat-accuracy">0%</div>
+          <div class="lbl">Richtige Antworten</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="stat-total-time">0:00 Min.</div>
+          <div class="lbl">Gesamte Rechenzeit</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="stat-correct-count" style="color: #15803d;">0</div>
+          <div class="lbl">Richtig gelöst</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="stat-wrong-count" style="color: #b91c1c;">0</div>
+          <div class="lbl">Falsch gelöst</div>
+        </div>
+        <div class="stat-box">
+          <div class="val" id="stat-avg-task-time">0.0 s</div>
+          <div class="lbl">Ø Zeit / Aufgabe</div>
+        </div>
+      </div>
+
+      <div
+        style="max-height: 180px; overflow-y: auto; margin-bottom: 14px; border: 2px solid #e2e8f0; border-radius: 12px;">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Runde</th>
+              <th>Modul</th>
+              <th>Ergebnis</th>
+              <th>Trefferquote</th>
+              <th>Zeit</th>
+              <th>Bewertung</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body">
+            <!-- Dynamic rows -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- TOP 5 PROBLEM-AUFGABEN (Falsch & Langsam) -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; text-align: left;">
+        <div style="background: #fff; border: 2px solid #fecaca; border-radius: 14px; padding: 12px 14px;">
+          <h3
+            style="font-size: 1.05rem; color: #b91c1c; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+            <span>❌</span> Top 5 häufigste Fehler
+          </h3>
+          <ul id="top5-wrong-list" style="list-style: none; padding: 0; margin: 0; font-size: 0.92rem;">
+            <!-- Dynamically populated -->
+          </ul>
+        </div>
+        <div style="background: #fff; border: 2px solid #fed7aa; border-radius: 14px; padding: 12px 14px;">
+          <h3
+            style="font-size: 1.05rem; color: #c2410c; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+            <span>⏱</span> Top 5 langsamste Aufgaben
+          </h3>
+          <ul id="top5-slow-list" style="list-style: none; padding: 0; margin: 0; font-size: 0.92rem;">
+            <!-- Dynamically populated -->
+          </ul>
+        </div>
+      </div>
+
+      <div class="action-group">
+        <button class="btn" id="btn-back-from-stats">Zurück ➔</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Configuration
+    const TASKS_PER_ROUND = 10;
+
+    // Module Definitions
+    const MODULES = {
+      zehner20: {
+        id: 'zehner20',
+        title: 'Bis 20: Zehnerübergang',
+        badge: '🐣 Bis 20 (±)',
+        repeatPool: []
+      },
+      einmaleins_anfaenger: {
+        id: 'einmaleins_anfaenger',
+        title: 'Kleines 1x1 – Anfänger (2er, 5er, 10er)',
+        badge: '⭐ 1x1: 2, 5, 10',
+        repeatPool: []
+      },
+      million4: {
+        id: 'million4',
+        title: 'Bis 1.000.000: Großes 1x1 & Stufenzahlen',
+        badge: '🚀 Bis 1.000.000 (· & :)',
+        repeatPool: []
+      }
+    };
+
+    let selectedModuleId = 'zehner20';
+
+    // Session History
+    const session = {
+      currentRoundNumber: 1,
+      roundsHistory: [],
+      allTaskRecords: {}, // key -> { task, attempts, wrongCount, totalDurationMs, maxDurationMs }
+      totalAnswered: 0,
+      totalCorrect: 0
+    };
+
+    // Current Round State
+    let currentRoundTasks = [];
+    let currentTaskIndex = 0;
+    let currentRoundResults = [];
+    let taskStartTime = 0;
+    let previousScreen = 'screen-modules';
+
+    // DOM Elements
+    const screenModules = document.getElementById('screen-modules');
+    const screenGame = document.getElementById('screen-game');
+    const screenSummary = document.getElementById('screen-summary');
+    const screenStats = document.getElementById('screen-stats');
+
+    const opNum1El = document.getElementById('op-num1');
+    const opSignEl = document.getElementById('op-sign');
+    const opNum2El = document.getElementById('op-num2');
+    const userInputEl = document.getElementById('user-input');
+    const progressFillEl = document.getElementById('progress-fill');
+    const taskNumDisplay = document.getElementById('task-num-display');
+    const currentRoundNumEl = document.getElementById('current-round-num');
+    const gameModuleBadge = document.getElementById('game-module-badge');
+
+    // Number formatter for German notation (e.g. 36.000)
+    function formatNum(n) {
+      return n.toLocaleString('de-DE');
+    }
+
+    // Format milliseconds to M:SS Min. or S.S Sek. (under 20s)
+    function formatDuration(ms) {
+      if (ms < 20000) {
+        return `${(ms / 1000).toFixed(1)} Sek.`;
+      }
+      const totalSec = Math.round(ms / 1000);
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${mins}:${secs < 10 ? '0' : ''}${secs} Min.`;
+    }
+
+    // Navigation Helper
+    function showScreen(screenId) {
+      [screenModules, screenGame, screenSummary, screenStats].forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (target) {
+        target.classList.add('active');
+        if (screenId === 'screen-game') {
+          setTimeout(() => {
+            userInputEl.focus();
+            userInputEl.select();
+          }, 50);
+        }
+      }
+    }
+
+    // Task Generators
+    // -------------------------------------------------------------
+    // MODUL 1: Zehnerübergang bis 20
+    function generateTaskZehner20() {
+      const isAddition = Math.random() < 0.5;
+
+      if (isAddition) {
+        // num1 in 2..9, sum in 11..18
+        const num1 = Math.floor(Math.random() * 8) + 2;
+        const minNum2 = 11 - num1;
+        const maxNum2 = 9;
+        const num2 = Math.floor(Math.random() * (maxNum2 - minNum2 + 1)) + minNum2;
+        return {
+          num1: num1,
+          op: '+',
+          num2: num2,
+          answer: num1 + num2,
+          displayNum1: String(num1),
+          displayOp: '+',
+          displayNum2: String(num2)
+        };
+      } else {
+        // Subtraktion: num1 in 11..18, num2 < 10, answer in 2..9
+        const num1 = Math.floor(Math.random() * 8) + 11;
+        const minNum2 = (num1 - 10) + 1;
+        const maxNum2 = 9;
+        const num2 = Math.floor(Math.random() * (maxNum2 - minNum2 + 1)) + minNum2;
+        return {
+          num1: num1,
+          op: '-',
+          num2: num2,
+          answer: num1 - num2,
+          displayNum1: String(num1),
+          displayOp: '−',
+          displayNum2: String(num2)
+        };
+      }
+    }
+
+    // MODUL 2: Klasse 4 - Multiplikation & Division bis 1.000.000
+    /*
+     * Vorgaben:
+     * Multiplikation:
+     *   Typ A: Beliebige Zahl * Stufenzahl (oder umgekehrt), z.B. 517 * 10 = 5.170, 5672 * 1000 = 5.672.000 (bis 1.000.000)
+     *   Typ B: Reine Stufenzahl-Vielfache mit nur einer führenden Ziffer:
+     *          z.B. 60 * 500 = 30.000, 3 * 30000 = 90.000, 700 * 800 = 560.000
+     *
+     * Division:
+     *   Ganzzahlig, bis 1.000.000:
+     *   Typ A: Durch Zehnerpotenzen geteilt (z.B. 45.000 : 100 = 450, 780 : 10 = 78, 600.000 : 1000 = 600)
+     *   Typ B: Leichtes kleines 1x1 mit Nullen (z.B. 630 : 7 = 90, 1800 : 900 = 2, 36.000 : 400 = 90, 560.000 : 80 = 7.000)
+     */
+    function generateTaskMillion4() {
+      const isMultiplication = Math.random() < 0.5;
+
+      if (isMultiplication) {
+        const subtype = Math.random() < 0.5 ? 'stufenzahl' : 'einziffer';
+
+        if (subtype === 'stufenzahl') {
+          // Typ A: Beliebige Zahl * Zehnerpotenz (10, 100, 1000)
+          const powers = [10, 100, 1000];
+          const factorPower = powers[Math.floor(Math.random() * powers.length)];
+          const maxA = Math.floor(1000000 / factorPower);
+          const minA = factorPower === 10 ? 12 : (factorPower === 100 ? 12 : 2);
+          const a = Math.floor(Math.random() * (Math.min(maxA, 999) - minA + 1)) + minA;
+
+          // 50% order a * power or power * a
+          const swap = Math.random() < 0.5;
+          const num1 = swap ? factorPower : a;
+          const num2 = swap ? a : factorPower;
+          const ans = num1 * num2;
+
+          return {
+            num1: num1,
+            op: '*',
+            num2: num2,
+            answer: ans,
+            displayNum1: formatNum(num1),
+            displayOp: '•',
+            displayNum2: formatNum(num2)
+          };
+        } else {
+          // Typ B: Einziffer * Einziffer mit Nullen
+          // z.B. 60 * 500 = 30000, 3 * 30000 = 90000
+          const d1 = Math.floor(Math.random() * 8) + 2; // 2..9
+          const d2 = Math.floor(Math.random() * 8) + 2; // 2..9
+          const maxTotalZeros = (d1 * d2 >= 10) ? 4 : 5; // keep result <= 1.000.000
+
+          const zerosChoices = [];
+          for (let z1 = 0; z1 <= 4; z1++) {
+            for (let z2 = 0; z2 <= 4; z2++) {
+              if (z1 + z2 >= 1 && z1 + z2 <= maxTotalZeros) {
+                zerosChoices.push([z1, z2]);
+              }
+            }
+          }
+          const choice = zerosChoices[Math.floor(Math.random() * zerosChoices.length)];
+          const num1 = d1 * Math.pow(10, choice[0]);
+          const num2 = d2 * Math.pow(10, choice[1]);
+          const ans = num1 * num2;
+
+          return {
+            num1: num1,
+            op: '*',
+            num2: num2,
+            answer: ans,
+            displayNum1: formatNum(num1),
+            displayOp: '•',
+            displayNum2: formatNum(num2)
+          };
+        }
+      } else {
+        // Division
+        const subtype = Math.random() < 0.5 ? 'zehnerpotenz' : 'einmaleins';
+
+        if (subtype === 'zehnerpotenz') {
+          // Durch 10, 100, 1000 geteilt
+          const powers = [10, 100, 1000];
+          const divisor = powers[Math.floor(Math.random() * powers.length)];
+          // Ergebnis soll ganzzahlig und bis ca. 9.999 sein
+          const maxQuotient = Math.floor(1000000 / divisor);
+          const quotient = Math.floor(Math.random() * (Math.min(maxQuotient, 999) - 12 + 1)) + 12;
+          const dividend = quotient * divisor;
+
+          return {
+            num1: dividend,
+            op: ':',
+            num2: divisor,
+            answer: quotient,
+            displayNum1: formatNum(dividend),
+            displayOp: ':',
+            displayNum2: formatNum(divisor)
+          };
+        } else {
+          // Typ B: 1x1 mit Nullen: 630:7, 1800:900, 36.000:400, 560.000:80
+          const d1 = Math.floor(Math.random() * 8) + 2; // 2..9
+          const d2 = Math.floor(Math.random() * 8) + 2; // 2..9
+          const baseProd = d1 * d2; // Grundprodukt aus dem kleinen 1x1
+
+          // Bestimme Nullen so, dass Dividend <= 1.000.000 bleibt
+          const maxTotalZeros = (baseProd >= 10) ? 4 : 5;
+          const zeroPairs = [];
+          for (let zQuotient = 0; zQuotient <= 3; zQuotient++) {
+            for (let zDivisor = 0; zDivisor <= 3; zDivisor++) {
+              if (zQuotient + zDivisor >= 1 && (zQuotient + zDivisor) <= maxTotalZeros) {
+                zeroPairs.push([zQuotient, zDivisor]);
+              }
+            }
+          }
+          const pair = zeroPairs[Math.floor(Math.random() * zeroPairs.length)];
+          const zQuotient = pair[0];
+          const zDivisor = pair[1];
+
+          const quotient = d1 * Math.pow(10, zQuotient);
+          const divisor = d2 * Math.pow(10, zDivisor);
+          const dividend = quotient * divisor;
+
+          return {
+            num1: dividend,
+            op: ':',
+            num2: divisor,
+            answer: quotient,
+            displayNum1: formatNum(dividend),
+            displayOp: ':',
+            displayNum2: formatNum(divisor)
+          };
+        }
+      }
+    }
+
+    // MODUL: Kleines 1x1 - Anfänger (1x2, 1x5, 1x10)
+    function generateTaskEinmaleinsAnfaenger() {
+      const allowedB = [2, 5, 10];
+      const b = allowedB[Math.floor(Math.random() * allowedB.length)];
+      const a = Math.floor(Math.random() * 10) + 1; // 1..10
+
+      // 50% Wahrscheinlichkeit für Tauschaufgabe (z. B. 4 • 5 oder 5 • 4)
+      const swap = Math.random() < 0.5;
+      const num1 = swap ? b : a;
+      const num2 = swap ? a : b;
+      const ans = num1 * num2;
+
+      return {
+        num1: num1,
+        op: '*',
+        num2: num2,
+        answer: ans,
+        displayNum1: String(num1),
+        displayOp: '•',
+        displayNum2: String(num2)
+      };
+    }
+
+    function generateTask(moduleId) {
+      if (moduleId === 'million4') {
+        return generateTaskMillion4();
+      } else if (moduleId === 'einmaleins_anfaenger') {
+        return generateTaskEinmaleinsAnfaenger();
+      }
+      return generateTaskZehner20();
+    }
+
+    function taskKey(task) {
+      return `${task.num1} ${task.op} ${task.num2}`;
+    }
+
+    // Build the 10 tasks for the next round
+    function prepareRoundTasks(moduleId) {
+      const activeModule = MODULES[moduleId];
+      const tasks = [];
+      const usedKeys = new Set();
+
+      // 1. Prioritize tasks from repeatPool of this module (up to 6)
+      const poolCopy = [...activeModule.repeatPool];
+      while (tasks.length < Math.min(6, poolCopy.length)) {
+        const randomIndex = Math.floor(Math.random() * poolCopy.length);
+        const task = poolCopy.splice(randomIndex, 1)[0];
+        const key = taskKey(task);
+        if (!usedKeys.has(key)) {
+          tasks.push({ ...task, fromRepeatPool: true });
+          usedKeys.add(key);
+        }
+      }
+
+      // 2. Fill the rest with fresh tasks
+      let safety = 0;
+      while (tasks.length < TASKS_PER_ROUND && safety < 120) {
+        safety++;
+        const fresh = generateTask(moduleId);
+        const key = taskKey(fresh);
+        if (!usedKeys.has(key)) {
+          tasks.push({ ...fresh, fromRepeatPool: false });
+          usedKeys.add(key);
+        }
+      }
+
+      // Shuffle order
+      for (let i = tasks.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [tasks[i], tasks[j]] = [tasks[j], tasks[i]];
+      }
+
+      return tasks;
+    }
+
+    // Start a new round
+    function startNewRound() {
+      const activeModule = MODULES[selectedModuleId];
+      currentRoundTasks = prepareRoundTasks(selectedModuleId);
+      currentTaskIndex = 0;
+      currentRoundResults = [];
+      currentRoundNumEl.textContent = session.currentRoundNumber;
+      gameModuleBadge.textContent = activeModule.badge;
+      showTask();
+      showScreen('screen-game');
+    }
+
+    // Show current task and start timer
+    function showTask() {
+      const task = currentRoundTasks[currentTaskIndex];
+      opNum1El.textContent = task.displayNum1;
+      opSignEl.textContent = task.displayOp;
+      opNum2El.textContent = task.displayNum2;
+      userInputEl.value = '';
+
+      taskNumDisplay.textContent = currentTaskIndex + 1;
+      const progressPercent = ((currentTaskIndex) / TASKS_PER_ROUND) * 100;
+      progressFillEl.style.width = `${progressPercent}%`;
+
+      taskStartTime = performance.now();
+      userInputEl.focus();
+    }
+
+    // Submit Answer
+    function submitAnswer() {
+      const rawInput = userInputEl.value.trim().replace(/\./g, ''); // ignore thousand separators if typed
+      if (rawInput === '') {
+        userInputEl.focus();
+        return;
+      }
+
+      const userNum = parseInt(rawInput, 10);
+      if (isNaN(userNum)) return;
+
+      const durationMs = Math.round(performance.now() - taskStartTime);
+      const currentTask = currentRoundTasks[currentTaskIndex];
+      const isCorrect = (userNum === currentTask.answer);
+
+      currentRoundResults.push({
+        task: currentTask,
+        userAnswer: userNum,
+        isCorrect: isCorrect,
+        durationMs: durationMs,
+        durationSec: (durationMs / 1000).toFixed(1)
+      });
+
+      session.totalAnswered++;
+      if (isCorrect) {
+        session.totalCorrect++;
+      }
+
+      // Track aggregated stats per task for Top 5
+      const key = taskKey(currentTask);
+      if (!session.allTaskRecords[key]) {
+        session.allTaskRecords[key] = {
+          task: currentTask,
+          attempts: 0,
+          wrongCount: 0,
+          totalDurationMs: 0,
+          maxDurationMs: 0
+        };
+      }
+      const rec = session.allTaskRecords[key];
+      rec.attempts++;
+      if (!isCorrect) rec.wrongCount++;
+      rec.totalDurationMs += durationMs;
+      if (durationMs > rec.maxDurationMs) rec.maxDurationMs = durationMs;
+
+      currentTaskIndex++;
+      if (currentTaskIndex < TASKS_PER_ROUND) {
+        showTask();
+      } else {
+        progressFillEl.style.width = '100%';
+        finishRound();
+      }
+    }
+
+    // Repeat pool helpers for the active module
+    function addToRepeatPool(moduleId, task, reason) {
+      const pool = MODULES[moduleId].repeatPool;
+      const key = taskKey(task);
+      const existing = pool.find(t => taskKey(t) === key);
+      if (!existing) {
+        pool.push({
+          num1: task.num1,
+          op: task.op,
+          num2: task.num2,
+          answer: task.answer,
+          displayNum1: task.displayNum1,
+          displayOp: task.displayOp,
+          displayNum2: task.displayNum2,
+          reason: reason
+        });
+      }
+    }
+
+    function removeFromRepeatPool(moduleId, task) {
+      const pool = MODULES[moduleId].repeatPool;
+      const key = taskKey(task);
+      const idx = pool.findIndex(t => taskKey(t) === key);
+      if (idx !== -1) {
+        pool.splice(idx, 1);
+      }
+    }
+
+    // Complete Round
+    function finishRound() {
+      const activeModule = MODULES[selectedModuleId];
+      const correctCount = currentRoundResults.filter(r => r.isCorrect).length;
+
+      // Identify 30% slowest tasks (3 out of 10)
+      const sortedByTime = [...currentRoundResults].sort((a, b) => b.durationMs - a.durationMs);
+      const slowCutoffCount = Math.max(1, Math.round(TASKS_PER_ROUND * 0.30));
+      const slowestTasksSet = new Set(sortedByTime.slice(0, slowCutoffCount).map(r => taskKey(r.task)));
+
+      currentRoundResults.forEach(res => {
+        const isSlow = slowestTasksSet.has(taskKey(res.task));
+        res.isSlow = isSlow;
+
+        if (!res.isCorrect) {
+          addToRepeatPool(selectedModuleId, res.task, 'wrong');
+        } else if (isSlow) {
+          addToRepeatPool(selectedModuleId, res.task, 'slow');
+        } else {
+          removeFromRepeatPool(selectedModuleId, res.task);
+        }
+      });
+
+      // Calculate total duration for this round
+      const roundDurationMs = currentRoundResults.reduce((acc, r) => acc + (r.durationMs || 0), 0);
+      const avgTaskSec = (roundDurationMs / 1000 / TASKS_PER_ROUND).toFixed(1);
+
+      // Session history
+      session.roundsHistory.push({
+        roundNumber: session.currentRoundNumber,
+        moduleId: selectedModuleId,
+        moduleTitle: activeModule.title,
+        correct: correctCount,
+        total: TASKS_PER_ROUND,
+        durationMs: roundDurationMs,
+        results: [...currentRoundResults]
+      });
+
+      // UI Summary
+      const scoreEl = document.getElementById('summary-score');
+      const timeEl = document.getElementById('summary-time');
+      const headlineEl = document.getElementById('summary-headline');
+      const subtextEl = document.getElementById('summary-subtext');
+      const starsEl = document.getElementById('summary-stars');
+      const reviewGrid = document.getElementById('review-grid');
+      const repeatInfo = document.getElementById('repeat-info');
+
+      scoreEl.textContent = `${correctCount} von ${TASKS_PER_ROUND}`;
+      timeEl.textContent = `⏱ Gesamtzeit: ${formatDuration(roundDurationMs)} (Ø ${avgTaskSec}s pro Aufgabe)`;
+
+      if (correctCount === 10) {
+        starsEl.textContent = '⭐⭐⭐';
+        headlineEl.textContent = '🏆 Perfekt gerechnet!';
+        subtextEl.textContent = 'Spitze! Alle Aufgaben dieser Runde fehlerfrei gemeistert!';
+      } else if (correctCount >= 8) {
+        starsEl.textContent = '⭐⭐';
+        headlineEl.textContent = '🎉 Tolle Leistung!';
+        subtextEl.textContent = 'Klasse gemacht! Fast alles richtig gerechnet.';
+      } else if (correctCount >= 5) {
+        starsEl.textContent = '⭐';
+        headlineEl.textContent = '👍 Gut geübt!';
+        subtextEl.textContent = 'Mehr als die Hälfte geschafft! Weiter so.';
+      } else {
+        starsEl.textContent = '💪';
+        headlineEl.textContent = 'Weiter am Ball bleiben!';
+        subtextEl.textContent = 'Große Zahlen und Übergänge brauchen etwas Übung!';
+      }
+
+      // Render 2-Column Review (no scrolling)
+      reviewGrid.innerHTML = '';
+      currentRoundResults.forEach((res, idx) => {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = `review-item ${res.isCorrect ? 'is-correct' : 'is-wrong'}`;
+
+        const taskEq = `${idx + 1}. ${res.task.displayNum1} ${res.task.displayOp} ${res.task.displayNum2} = `;
+        let rightPart = '';
+
+        if (res.isCorrect) {
+          rightPart = `
+            <div class="review-details">
+              <span class="badge-right">✓ ${formatNum(res.userAnswer)}</span>
+              ${res.isSlow ? '<span class="slow-badge" title="Etwas mehr Bedenkzeit">⏱ ' + res.durationSec + 's</span>' : '<span class="time-badge">' + res.durationSec + 's</span>'}
+            </div>
+          `;
+        } else {
+          rightPart = `
+            <div class="review-details">
+              <span class="badge-wrong">✗ ${formatNum(res.userAnswer)}</span>
+              <span class="badge-right">Richtig: ${formatNum(res.task.answer)}</span>
+              ${res.isSlow ? '<span class="slow-badge">⏱ ' + res.durationSec + 's</span>' : '<span class="time-badge">' + res.durationSec + 's</span>'}
+            </div>
+          `;
+        }
+
+        itemDiv.innerHTML = `
+          <div class="review-eq">
+            <span>${taskEq}</span>
+          </div>
+          ${rightPart}
+        `;
+        reviewGrid.appendChild(itemDiv);
+      });
+
+      // Repeat Pool feedback
+      if (activeModule.repeatPool.length > 0) {
+        repeatInfo.style.display = 'block';
+        repeatInfo.innerHTML = `
+          🎯 <strong>${activeModule.repeatPool.length} Aufgaben</strong> wurden in diesem Modul gemerkt (falsch oder längere Bedenkzeit ⏱).<br>
+          Sie werden in den nächsten Runden gezielt wiederholt!
+        `;
+      } else {
+        repeatInfo.style.display = 'none';
+      }
+
+      session.currentRoundNumber++;
+      showScreen('screen-summary');
+    }
+
+    // Render Stats Screen
+    function renderStatsScreen() {
+      document.getElementById('stat-rounds-count').textContent = session.roundsHistory.length;
+      document.getElementById('stat-correct-count').textContent = session.totalCorrect;
+      const wrongCount = session.totalAnswered - session.totalCorrect;
+      document.getElementById('stat-wrong-count').textContent = wrongCount;
+
+      const accuracy = session.totalAnswered > 0
+        ? Math.round((session.totalCorrect / session.totalAnswered) * 100)
+        : 0;
+      document.getElementById('stat-accuracy').textContent = `${accuracy}%`;
+
+      // Total session time and average per task
+      const totalSessionMs = session.roundsHistory.reduce((acc, r) => acc + (r.durationMs || 0), 0);
+      document.getElementById('stat-total-time').textContent = formatDuration(totalSessionMs);
+
+      const avgTaskTimeSec = session.totalAnswered > 0
+        ? (totalSessionMs / 1000 / session.totalAnswered).toFixed(1)
+        : '0.0';
+      document.getElementById('stat-avg-task-time').textContent = `${avgTaskTimeSec} s`;
+
+      const tbody = document.getElementById('history-table-body');
+      tbody.innerHTML = '';
+
+      if (session.roundsHistory.length === 0) {
+        const row = document.createElement('tr');
+        row.innerHTML = `<td colspan="6" style="color: #64748b; padding: 20px;">Noch keine Runden abgeschlossen.</td>`;
+        tbody.appendChild(row);
+      } else {
+        session.roundsHistory.forEach(r => {
+          const row = document.createElement('tr');
+          const percent = Math.round((r.correct / r.total) * 100);
+          let gradeIcon = '⭐';
+          if (r.correct === 10) gradeIcon = '⭐⭐⭐ Perfekt';
+          else if (r.correct >= 8) gradeIcon = '⭐⭐ Super';
+          else if (r.correct >= 5) gradeIcon = '⭐ Gut';
+          else gradeIcon = '💪 Geübt';
+
+          let modBadge = '🐣 Bis 20';
+          if (r.moduleId === 'million4') modBadge = '🚀 Bis 1.000.000';
+          else if (r.moduleId === 'einmaleins_anfaenger') modBadge = '⭐ 1x1 Anfänger';
+          const roundTimeStr = formatDuration(r.durationMs || 0);
+
+          row.innerHTML = `
+            <td style="font-weight: 700;">Runde ${r.roundNumber}</td>
+            <td><span style="font-size: 0.88rem; font-weight: 700; color: #4338ca;">${modBadge}</span></td>
+            <td><strong>${r.correct}</strong> / ${r.total}</td>
+            <td>${percent}%</td>
+            <td style="color: #475569; font-weight: 600;">⏱ ${roundTimeStr}</td>
+            <td>${gradeIcon}</td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+
+      // Populate Top 5 Wrong Tasks
+      const topWrongUl = document.getElementById('top5-wrong-list');
+      topWrongUl.innerHTML = '';
+      const allRecords = Object.values(session.allTaskRecords);
+      const wrongTasks = allRecords
+        .filter(r => r.wrongCount > 0)
+        .sort((a, b) => b.wrongCount - a.wrongCount || (b.totalDurationMs / b.attempts) - (a.totalDurationMs / a.attempts))
+        .slice(0, 5);
+
+      if (wrongTasks.length === 0) {
+        topWrongUl.innerHTML = '<li style="color: #15803d; padding: 6px 0; font-weight: 600;">🎉 Bisher keine Fehler gemacht!</li>';
+      } else {
+        wrongTasks.forEach(item => {
+          const li = document.createElement('li');
+          li.style.cssText = 'padding: 4px 0; border-bottom: 1px dashed #fecaca; display: flex; justify-content: space-between; align-items: center;';
+          li.innerHTML = `
+            <span style="font-weight: 700; color: #1e293b;">${item.task.displayNum1} ${item.task.displayOp} ${item.task.displayNum2} = ${formatNum(item.task.answer)}</span>
+            <span style="background: #fee2e2; color: #b91c1c; padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 0.82rem;">
+              ${item.wrongCount}× falsch
+            </span>
+          `;
+          topWrongUl.appendChild(li);
+        });
+      }
+
+      // Populate Top 5 Slowest Tasks (by average duration per attempt)
+      const topSlowUl = document.getElementById('top5-slow-list');
+      topSlowUl.innerHTML = '';
+      const slowTasks = allRecords
+        .map(r => ({ ...r, avgSec: (r.totalDurationMs / r.attempts / 1000).toFixed(1) }))
+        .sort((a, b) => (b.totalDurationMs / b.attempts) - (a.totalDurationMs / a.attempts))
+        .slice(0, 5);
+
+      if (slowTasks.length === 0) {
+        topSlowUl.innerHTML = '<li style="color: #64748b; padding: 6px 0;">Noch keine Daten vorhanden.</li>';
+      } else {
+        slowTasks.forEach(item => {
+          const li = document.createElement('li');
+          li.style.cssText = 'padding: 4px 0; border-bottom: 1px dashed #fed7aa; display: flex; justify-content: space-between; align-items: center;';
+          li.innerHTML = `
+            <span style="font-weight: 700; color: #1e293b;">${item.task.displayNum1} ${item.task.displayOp} ${item.task.displayNum2} = ${formatNum(item.task.answer)}</span>
+            <span style="background: #ffedd5; color: #c2410c; padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 0.82rem;">
+              ⏱ Ø ${item.avgSec} s
+            </span>
+          `;
+          topSlowUl.appendChild(li);
+        });
+      }
+    }
+
+    // Event Listeners: Module Selection
+    const moduleCards = document.querySelectorAll('.module-card');
+    moduleCards.forEach(card => {
+      card.addEventListener('click', () => {
+        moduleCards.forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        selectedModuleId = card.getAttribute('data-module');
+      });
+    });
+
+    document.getElementById('btn-start-selected-module').addEventListener('click', () => {
+      startNewRound();
+    });
+
+    document.getElementById('btn-next-round').addEventListener('click', () => {
+      startNewRound();
+    });
+
+    document.getElementById('btn-change-module').addEventListener('click', () => {
+      showScreen('screen-modules');
+    });
+
+    document.getElementById('btn-submit-answer').addEventListener('click', () => {
+      submitAnswer();
+    });
+
+    userInputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        submitAnswer();
+      }
+    });
+
+    // Stats View Navigation
+    document.getElementById('btn-view-stats-menu').addEventListener('click', () => {
+      previousScreen = 'screen-modules';
+      renderStatsScreen();
+      showScreen('screen-stats');
+    });
+
+    document.getElementById('btn-view-stats-summary').addEventListener('click', () => {
+      previousScreen = 'screen-summary';
+      renderStatsScreen();
+      showScreen('screen-stats');
+    });
+
+    document.getElementById('btn-back-from-stats').addEventListener('click', () => {
+      showScreen(previousScreen);
+    });
+
+    // Fullscreen handling
+    const btnFullscreen = document.getElementById('btn-toggle-fullscreen');
+    const fullscreenIcon = document.getElementById('fullscreen-icon');
+    const fullscreenText = document.getElementById('fullscreen-text');
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => { });
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => { });
+        }
+      }
+    }
+
+    function updateFullscreenButton() {
+      if (document.fullscreenElement) {
+        fullscreenIcon.textContent = '✖';
+        fullscreenText.textContent = 'Beenden';
+      } else {
+        fullscreenIcon.textContent = '⛶';
+        fullscreenText.textContent = 'Vollbild';
+      }
+    }
+
+    btnFullscreen.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleFullscreen();
+    });
+
+    document.addEventListener('fullscreenchange', updateFullscreenButton);
+
+    // Auto-enter fullscreen upon the very first user interaction (click/keypress)
+    function autoEnterFullscreenOnce() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => { });
+      }
+      document.removeEventListener('click', autoEnterFullscreenOnce);
+      document.removeEventListener('keydown', autoEnterFullscreenOnce);
+    }
+    document.addEventListener('click', autoEnterFullscreenOnce);
+    document.addEventListener('keydown', autoEnterFullscreenOnce);
+
+    // =========================================================================
+    // TEST-MODUS (über URL ?test=TOKEN&api=URL)
+    // =========================================================================
+    const urlParams = new URLSearchParams(window.location.search);
+    const testTokenParam = urlParams.get('test');
+    const apiUrlParam = urlParams.get('api');
+
+    let isTestMode = false;
+    let testCode = '';
+    let testDurationSec = 180;
+    let testRemainingSec = 180;
+    let testTimerInterval = null;
+    let testStartTimeMs = 0;
+    let testPayloadToSubmit = null;
+
+    const screenTestLogin = document.getElementById('screen-test-login');
+    const screenTestDone = document.getElementById('screen-test-done');
+    const testCodeInput = document.getElementById('test-code-input');
+    const testLoginError = document.getElementById('test-login-error');
+    const testTimerBadge = document.getElementById('test-timer-badge');
+
+    if (testTokenParam && apiUrlParam) {
+      isTestMode = true;
+      [screenModules, screenGame, screenSummary, screenStats, screenTestDone].forEach(s => s.classList.remove('active'));
+      screenTestLogin.classList.add('active');
+      setTimeout(() => testCodeInput.focus(), 100);
+    }
+
+    async function startTestWithCode() {
+      const code = testCodeInput.value.trim();
+      if (!code) {
+        testLoginError.textContent = 'Bitte gib deinen 3-stelligen Code ein.';
+        testCodeInput.focus();
+        return;
+      }
+      testLoginError.textContent = '⏳ Prüfe Code...';
+
+      try {
+        const res = await fetch(`${apiUrlParam}?action=validate&test=${encodeURIComponent(testTokenParam)}&code=${encodeURIComponent(code)}`);
+        const data = await res.json();
+        if (!data.ok) {
+          testLoginError.textContent = data.error || 'Ungültiger Code.';
+          return;
+        }
+
+        testCode = code;
+        selectedModuleId = data.module_id;
+        testDurationSec = data.duration_sec || 180;
+        testRemainingSec = testDurationSec;
+
+        // UI für Test-Modus anpassen
+        document.getElementById('round-meta-span').style.display = 'none';
+        document.getElementById('task-meta-span').textContent = 'Gelöst: 0';
+        testTimerBadge.style.display = 'inline-block';
+        gameModuleBadge.textContent = MODULES[selectedModuleId]?.badge || selectedModuleId;
+
+        currentRoundResults = [];
+        currentRoundTasks = [generateTask(selectedModuleId)];
+        currentTaskIndex = 0;
+        testStartTimeMs = performance.now();
+
+        updateTestTimerDisplay();
+        testTimerInterval = setInterval(() => {
+          testRemainingSec--;
+          updateTestTimerDisplay();
+          if (testRemainingSec <= 0) {
+            clearInterval(testTimerInterval);
+            finishTestMode();
+          }
+        }, 1000);
+
+        showScreen('screen-game');
+        showTestTask();
+      } catch (err) {
+        testLoginError.textContent = 'Verbindungsfehler zur Synology. Bitte WLAN prüfen.';
+      }
+    }
+
+    function updateTestTimerDisplay() {
+      const m = Math.floor(Math.max(0, testRemainingSec) / 60);
+      const s = Math.max(0, testRemainingSec) % 60;
+      testTimerBadge.textContent = `⏱ ${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function showTestTask() {
+      const task = currentRoundTasks[currentTaskIndex];
+      opNum1El.textContent = task.displayNum1;
+      opSignEl.textContent = task.displayOp;
+      opNum2El.textContent = task.displayNum2;
+      userInputEl.value = '';
+      document.getElementById('task-meta-span').textContent = `Aufgaben: ${currentRoundResults.length}`;
+      const pct = ((testDurationSec - testRemainingSec) / testDurationSec) * 100;
+      progressFillEl.style.width = `${Math.min(100, pct)}%`;
+      taskStartTime = performance.now();
+      userInputEl.focus();
+    }
+
+    // Im Test-Modus submitAnswer überschreiben/erweitern
+    const originalSubmitAnswer = submitAnswer;
+    submitAnswer = function () {
+      if (!isTestMode) {
+        return originalSubmitAnswer();
+      }
+      if (testRemainingSec <= 0) return;
+
+      const rawInput = userInputEl.value.trim().replace(/\./g, '');
+      if (rawInput === '') {
+        userInputEl.focus();
+        return;
+      }
+      const userNum = parseInt(rawInput, 10);
+      if (isNaN(userNum)) return;
+
+      const currentTask = currentRoundTasks[currentTaskIndex];
+      const isCorrect = (userNum === currentTask.answer);
+      const durationMs = Math.round(performance.now() - taskStartTime);
+
+      currentRoundResults.push({
+        task: currentTask,
+        userAnswer: userNum,
+        isCorrect: isCorrect,
+        durationMs: durationMs
+      });
+
+      currentRoundTasks.push(generateTask(selectedModuleId));
+      currentTaskIndex++;
+      showTestTask();
+    };
+
+    async function finishTestMode() {
+      const total = currentRoundResults.length;
+      const correct = currentRoundResults.filter(r => r.isCorrect).length;
+      const totalDurationMs = Math.round(performance.now() - testStartTimeMs);
+      const mistakes = currentRoundResults
+        .filter(r => !r.isCorrect)
+        .map(r => `${r.task.displayNum1} ${r.task.displayOp} ${r.task.displayNum2} = ${formatNum(r.userAnswer)} (richtig: ${formatNum(r.task.answer)})`);
+
+      testPayloadToSubmit = {
+        test_token: testTokenParam,
+        code: testCode,
+        correct: correct,
+        total: total,
+        duration_ms: totalDurationMs,
+        mistakes: mistakes
+      };
+
+      document.getElementById('test-done-score').textContent = `${correct} von ${total} richtig`;
+      [screenModules, screenGame, screenSummary, screenStats, screenTestLogin].forEach(s => s.classList.remove('active'));
+      screenTestDone.classList.add('active');
+
+      await sendTestResult();
+    }
+
+    async function sendTestResult() {
+      const statusEl = document.getElementById('test-submit-status');
+      const retryBtn = document.getElementById('btn-retry-submit');
+      statusEl.textContent = '⏳ Ergebnis wird übertragen...';
+      statusEl.style.color = '#2563eb';
+      retryBtn.style.display = 'none';
+
+      try {
+        const res = await fetch(`${apiUrlParam}?action=submit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(testPayloadToSubmit)
+        });
+        const data = await res.json();
+        if (data.ok) {
+          statusEl.textContent = '✅ Ergebnis erfolgreich abgegeben!';
+          statusEl.style.color = '#15803d';
+        } else {
+          throw new Error(data.error || 'Fehler beim Speichern');
+        }
+      } catch (err) {
+        statusEl.textContent = '❌ Übertragung fehlgeschlagen. Bitte WLAN prüfen!';
+        statusEl.style.color = '#b91c1c';
+        retryBtn.style.display = 'inline-flex';
+      }
+    }
+
+    document.getElementById('btn-start-test').addEventListener('click', startTestWithCode);
+    testCodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') startTestWithCode();
+    });
+    document.getElementById('btn-retry-submit').addEventListener('click', sendTestResult);
+  </script>
+</body>
+
+</html>
