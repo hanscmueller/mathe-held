@@ -708,17 +708,6 @@
           </div>
         </div>
 
-        <!-- Module 5: 10. Klasse Kreisflächen (MC) -->
-        <div class="module-card" data-module="kreise10" id="card-kreise10">
-          <div>
-            <div class="module-title">⭕ 10. Klasse: Kreisflächen (MC)</div>
-            <div class="module-subtitle">5 Multiple-Choice-Fragen zu Flächeninhalten mit Kreisen (auch mehrere Antworten
-              richtig).</div>
-          </div>
-          <div class="module-examples">
-            4 Schwierigkeitsstufen | 4 Antwortmöglichkeiten
-          </div>
-        </div>
       </div>
 
       <div class="action-group">
@@ -792,6 +781,7 @@
 
       <div class="action-group">
         <button class="btn btn-green" id="btn-submit-answer">Weiter (Enter) ➔</button>
+        <button class="btn btn-secondary" id="btn-defer-task" style="display: none;">Später lösen ⏭️</button>
       </div>
       <p class="keypad-hint">Tippe das Ergebnis ein und drücke <strong>Enter</strong> für die nächste Aufgabe.</p>
     </div>
@@ -940,125 +930,8 @@
       }
     };
 
-    // =========================================================================
-    // FRAGENKATALOG: 10. Klasse Kreisflächen (10 Fragen, 4 Schwierigkeitsstufen)
-    // Hier können die Platzhalter-Fragen und -Antworten direkt gepflegt werden.
-    // =========================================================================
-    const KREISE10_CATALOG = [
-      // Stufe 1 (leicht)
-      {
-        id: 'k1', level: 1,
-        question: 'Welche Formeln berechnen den Flächeninhalt A eines Kreises korrekt?',
-        options: [
-          { text: 'A = π · r²', correct: true },
-          { text: 'A = 2 · π · r', correct: false },
-          { text: 'A = (π / 4) · d²', correct: true },
-          { text: 'A = π · d', correct: false }
-        ]
-      },
-      {
-        id: 'k2', level: 1,
-        question: 'Ein Kreis hat den Radius r = 5 cm. Welche Aussagen zum Flächeninhalt stimmen? (Rechne mit π ≈ 3)',
-        options: [
-          { text: 'A = 25π cm²', correct: true },
-          { text: 'A ≈ 75 cm²', correct: true },
-          { text: 'A ≈ 30 cm²', correct: false },
-          { text: 'A = 10π cm²', correct: false }
-        ]
-      },
-      {
-        id: 'k3', level: 1,
-        question: 'Ein Kreis hat den Durchmesser d = 8 cm. Welche Werte sind richtig? (Rechne mit π ≈ 3)',
-        options: [
-          { text: 'r = 4 cm', correct: true },
-          { text: 'A = 16π cm²', correct: true },
-          { text: 'A = 64π cm²', correct: false },
-          { text: 'A ≈ 48 cm²', correct: true }
-        ]
-      },
-      {
-        id: 'k4', level: 1,
-        question: 'Welche Einheiten sind gültige Einheiten für einen Flächeninhalt?',
-        options: [
-          { text: 'cm²', correct: true },
-          { text: 'cm', correct: false },
-          { text: 'm²', correct: true },
-          { text: 'cm³', correct: false }
-        ]
-      },
-      // Stufe 2 (mittel-leicht)
-      {
-        id: 'k5', level: 2,
-        question: 'Der Radius eines Kreises wird verdoppelt (r_neu = 2 · r). Wie ändert sich der Flächeninhalt?',
-        options: [
-          { text: 'Er verdoppelt sich.', correct: false },
-          { text: 'Er vervierfacht sich.', correct: true },
-          { text: 'Er steigt auf 400 % des ursprünglichen Wertes.', correct: true },
-          { text: 'Er steigt um das 8-Fache.', correct: false }
-        ]
-      },
-      {
-        id: 'k6', level: 2,
-        question: 'Ein Halbkreis hat den Radius r = 6 cm. Wie groß ist sein Flächeninhalt? (Rechne mit π ≈ 3)',
-        options: [
-          { text: 'A = 18π cm²', correct: true },
-          { text: 'A = 36π cm²', correct: false },
-          { text: 'A ≈ 54 cm²', correct: true },
-          { text: 'A ≈ 108 cm²', correct: false }
-        ]
-      },
-      {
-        id: 'k7', level: 2,
-        question: 'Ein Viertelkreis hat den Radius r = 4 cm. Welche Angaben passen zum Flächeninhalt? (Rechne mit π ≈ 3)',
-        options: [
-          { text: 'A = 4π cm²', correct: true },
-          { text: 'A = 16π cm²', correct: false },
-          { text: 'A ≈ 12 cm²', correct: true },
-          { text: 'A = 8π cm²', correct: false }
-        ]
-      },
-      {
-        id: 'k8', level: 3,
-        question: 'Eine Pizza hat d = 30 cm, eine zweite hat d = 20 cm. Welche Aussagen stimmen?',
-        options: [
-          { text: 'Die große Pizza hat die Fläche 225π cm².', correct: true },
-          { text: 'Die kleine Pizza hat die Fläche 100π cm².', correct: true },
-          { text: 'Die große Pizza ist genau 1,5-mal so groß wie die kleine.', correct: false },
-          { text: 'Die große Pizza ist mehr als doppelt so groß wie die kleine.', correct: true }
-        ]
-      },
-      // Stufe 3 (mittel-schwer)
-      {
-        id: 'k9', level: 3,
-        question: 'Ein Kreis hat den Flächeninhalt A ≈ 300 cm². Welche Aussagen stimmen? (Rechne mit π ≈ 3)',
-        options: [
-          { text: 'Der Radius beträgt r ≈ 10 cm.', correct: true },
-          { text: 'Der Durchmesser beträgt d ≈ 20 cm.', correct: true },
-          { text: 'Der Radius beträgt r ≈ 50 cm.', correct: false },
-          { text: 'Der Durchmesser beträgt d ≈ 10 cm.', correct: false }
-        ]
-      },
-      {
-        id: 'k10', level: 3,
-        question: 'Ein Kreis hat den Flächeninhalt A ≈ 75 cm². Wie berechnet man den Radius r? (Rechne mit π ≈ 3)',
-        options: [
-          { text: 'r = √(A / π)', correct: true },
-          { text: 'r = A / (2 · π)', correct: false },
-          { text: 'r ≈ 5 cm', correct: true },
-          { text: 'r ≈ 25 cm', correct: false }
-        ]
-      },
-      {
-        id: 'k11', level: 3,
-        question: 'Ein Kreisring hat r₁ = 5 cm und r₂ = 3 cm. Welche Aussagen stimmen? (Rechne mit π ≈ 3)',
-        options: [
-          { text: 'A_Ring = π · (r₁² − r₂²)', correct: true },
-          { text: 'A_Ring = π · (r₁ − r₂)²', correct: false },
-          { text: 'A_Ring = 16π cm²', correct: true },
-          { text: 'A_Ring ≈ 48 cm²', correct: true }
-        ]
-      }
-    ];
+    // Der Fragenkatalog für kreise10 liegt geschützt auf der Synology (data/kreise10_questions.json)
+    const KREISE10_CATALOG = [];
 
     let selectedModuleId = 'zehner20';
 
@@ -1449,9 +1322,11 @@
     function renderTaskUI(task) {
       const eqContainer = document.getElementById('equation-container');
       const mcContainer = document.getElementById('mc-container');
+      const deferBtn = document.getElementById('btn-defer-task');
       if (task.type === 'mc') {
         eqContainer.style.display = 'none';
         mcContainer.style.display = 'block';
+        deferBtn.style.display = (currentTaskIndex < currentRoundTasks.length - 1) ? 'inline-flex' : 'none';
         currentMcSelection = new Set();
         document.getElementById('mc-question-text').textContent = task.question;
         const grid = document.getElementById('mc-options-grid');
@@ -1475,6 +1350,7 @@
         });
       } else {
         mcContainer.style.display = 'none';
+        deferBtn.style.display = 'none';
         eqContainer.style.display = 'flex';
         opNum1El.textContent = task.displayNum1;
         opSignEl.textContent = task.displayOp;
@@ -1860,6 +1736,18 @@
 
     document.getElementById('btn-submit-answer').addEventListener('click', () => {
       submitAnswer();
+    });
+
+    document.getElementById('btn-defer-task').addEventListener('click', () => {
+      if (currentTaskIndex < currentRoundTasks.length - 1) {
+        const deferred = currentRoundTasks.splice(currentTaskIndex, 1)[0];
+        currentRoundTasks.push(deferred);
+        if (isTestMode) {
+          showTestTask();
+        } else {
+          showTask();
+        }
+      }
     });
 
     userInputEl.addEventListener('keydown', (e) => {
