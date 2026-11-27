@@ -614,6 +614,33 @@
       border-color: #2563eb;
       color: #fff;
     }
+
+    .review-item.mc-clickable {
+      cursor: pointer;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .review-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+
+    .mc-detail-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: #334155;
+      display: none;
+    }
+
+    .mc-detail-box.open {
+      display: block;
+    }
   </style>
 </head>
 
@@ -1573,6 +1600,56 @@
       }
     }
 
+    function createReviewItemElement(res, idx, isSlow) {
+      const itemDiv = document.createElement('div');
+      const isMc = res.task.type === 'mc';
+      itemDiv.className = `review-item ${res.isCorrect ? 'is-correct' : 'is-wrong'} ${isMc ? 'mc-clickable' : ''}`;
+
+      const taskEq = isMc
+        ? `${idx + 1}. ${res.task.displayNum1} (Stufe ${res.task.level})`
+        : `${idx + 1}. ${res.task.displayNum1} ${res.task.displayOp} ${res.task.displayNum2} = `;
+
+      const sec = (res.durationMs / 1000).toFixed(1);
+      const timeHtml = isSlow
+        ? `<span class="slow-badge" title="Etwas mehr Bedenkzeit">⏱ ${sec}s</span>`
+        : `<span class="time-badge">${sec}s</span>`;
+
+      const userAnsText = isMc ? res.userAnswer : formatNum(res.userAnswer);
+      const rightAnsText = isMc ? res.task.answer : formatNum(res.task.answer);
+
+      const rightPart = res.isCorrect
+        ? `<div class="review-details"><span class="badge-right">✓ ${userAnsText}</span>${timeHtml}</div>`
+        : `<div class="review-details"><span class="badge-wrong">✗ ${userAnsText}</span><span class="badge-right">Richtig: ${rightAnsText}</span>${timeHtml}</div>`;
+
+      if (!isMc) {
+        itemDiv.innerHTML = `<div class="review-eq"><span>${taskEq}</span></div>${rightPart}`;
+      } else {
+        const userSet = new Set(String(res.userAnswer).split(',').filter(Boolean));
+        const optionsHtml = res.task.options.map((opt, i) => {
+          const letter = String.fromCharCode(65 + i);
+          const picked = userSet.has(letter);
+          const icon = opt.correct ? '✅' : '❌';
+          const pickedBadge = picked ? ' <em>(gewählt)</em>' : '';
+          return `<div style="margin: 2px 0;">${icon} <strong>${letter}:</strong> ${opt.text}${pickedBadge}</div>`;
+        }).join('');
+
+        itemDiv.innerHTML = `
+          <div class="review-item-header">
+            <div class="review-eq"><span>${taskEq} ▾</span></div>
+            ${rightPart}
+          </div>
+          <div class="mc-detail-box">
+            <div style="font-weight:700; margin-bottom:4px;">${res.task.question}</div>
+            ${optionsHtml}
+          </div>
+        `;
+        itemDiv.addEventListener('click', () => {
+          itemDiv.querySelector('.mc-detail-box').classList.toggle('open');
+        });
+      }
+      return itemDiv;
+    }
+
     // Complete Round
     function finishRound() {
       const activeModule = MODULES[selectedModuleId];
@@ -1644,36 +1721,7 @@
       // Render 2-Column Review (no scrolling)
       reviewGrid.innerHTML = '';
       currentRoundResults.forEach((res, idx) => {
-        const itemDiv = document.createElement('div');
-        itemDiv.className = `review-item ${res.isCorrect ? 'is-correct' : 'is-wrong'}`;
-
-        const taskEq = `${idx + 1}. ${res.task.displayNum1} ${res.task.displayOp} ${res.task.displayNum2} = `;
-        let rightPart = '';
-
-        if (res.isCorrect) {
-          rightPart = `
-            <div class="review-details">
-              <span class="badge-right">✓ ${formatNum(res.userAnswer)}</span>
-              ${res.isSlow ? '<span class="slow-badge" title="Etwas mehr Bedenkzeit">⏱ ' + res.durationSec + 's</span>' : '<span class="time-badge">' + res.durationSec + 's</span>'}
-            </div>
-          `;
-        } else {
-          rightPart = `
-            <div class="review-details">
-              <span class="badge-wrong">✗ ${formatNum(res.userAnswer)}</span>
-              <span class="badge-right">Richtig: ${formatNum(res.task.answer)}</span>
-              ${res.isSlow ? '<span class="slow-badge">⏱ ' + res.durationSec + 's</span>' : '<span class="time-badge">' + res.durationSec + 's</span>'}
-            </div>
-          `;
-        }
-
-        itemDiv.innerHTML = `
-          <div class="review-eq">
-            <span>${taskEq}</span>
-          </div>
-          ${rightPart}
-        `;
-        reviewGrid.appendChild(itemDiv);
+        reviewGrid.appendChild(createReviewItemElement(res, idx, res.isSlow));
       });
 
       // Repeat Pool feedback
@@ -2144,19 +2192,7 @@
           const slowestSet = new Set(sortedByTime.slice(0, 3));
 
           currentRoundResults.forEach((resItem, idx) => {
-            const itemDiv = document.createElement('div');
-            itemDiv.className = `review-item ${resItem.isCorrect ? 'is-correct' : 'is-wrong'}`;
-            const taskEq = `${idx + 1}. ${resItem.task.displayNum1} ${resItem.task.displayOp} ${resItem.task.displayNum2} = `;
-            const sec = (resItem.durationMs / 1000).toFixed(1);
-            const isSlow = slowestSet.has(resItem);
-            const timeHtml = isSlow
-              ? `<span class="slow-badge" title="Etwas mehr Bedenkzeit">⏱ ${sec}s</span>`
-              : `<span class="time-badge">${sec}s</span>`;
-            const rightPart = resItem.isCorrect
-              ? `<div class="review-details"><span class="badge-right">✓ ${formatNum(resItem.userAnswer)}</span>${timeHtml}</div>`
-              : `<div class="review-details"><span class="badge-wrong">✗ ${formatNum(resItem.userAnswer)}</span><span class="badge-right">Richtig: ${formatNum(resItem.task.answer)}</span>${timeHtml}</div>`;
-            itemDiv.innerHTML = `<div class="review-eq"><span>${taskEq}</span></div>${rightPart}`;
-            gridEl.appendChild(itemDiv);
+            gridEl.appendChild(createReviewItemElement(resItem, idx, slowestSet.has(resItem)));
           });
           gridEl.style.display = 'grid';
           document.getElementById('btn-show-test-review').style.display = 'none';
