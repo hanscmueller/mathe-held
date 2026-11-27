@@ -635,9 +635,12 @@
         <p id="test-submit-status" style="font-size: 1.15rem; font-weight: 700; margin-top: 10px; color: #2563eb;">
           ⏳ Ergebnis wird übertragen...
         </p>
+        <p id="test-review-hint" style="font-size: 0.98rem; color: #64748b; margin-top: 10px;"></p>
+        <div class="review-grid-2col" id="test-review-grid" style="display: none;"></div>
       </div>
       <div class="action-group">
         <button class="btn btn-green" id="btn-retry-submit" style="display: none;">Erneut senden 🔄</button>
+        <button class="btn" id="btn-show-test-review" style="display: none;">📊 Meine Auswertung anzeigen</button>
       </div>
     </div>
 
@@ -1716,6 +1719,7 @@
         if (data.ok) {
           statusEl.textContent = '✅ Ergebnis erfolgreich abgegeben!';
           statusEl.style.color = '#15803d';
+          document.getElementById('btn-show-test-review').style.display = 'inline-flex';
         } else {
           throw new Error(data.error || 'Fehler beim Speichern');
         }
@@ -1731,6 +1735,43 @@
       if (e.key === 'Enter') startTestWithCode();
     });
     document.getElementById('btn-retry-submit').addEventListener('click', sendTestResult);
+
+    document.getElementById('btn-show-test-review').addEventListener('click', async () => {
+      const hintEl = document.getElementById('test-review-hint');
+      const gridEl = document.getElementById('test-review-grid');
+      hintEl.textContent = '⏳ Prüfe, ob der Test für alle beendet ist...';
+      hintEl.style.color = '#2563eb';
+
+      try {
+        const res = await fetch(`${apiUrlParam}?action=status&test=${encodeURIComponent(testTokenParam)}`);
+        const data = await res.json();
+        if (data.ok && data.active === 1) {
+          hintEl.textContent = '⏳ Der Test läuft noch für die anderen. Sobald deine Lehrkraft den Test beendet hat, kannst du hier deine Auswertung ansehen!';
+          hintEl.style.color = '#b45309';
+          return;
+        }
+        if (data.ok && data.active === 0) {
+          hintEl.textContent = '';
+          gridEl.innerHTML = '';
+          currentRoundResults.forEach((resItem, idx) => {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = `review-item ${resItem.isCorrect ? 'is-correct' : 'is-wrong'}`;
+            const taskEq = `${idx + 1}. ${resItem.task.displayNum1} ${resItem.task.displayOp} ${resItem.task.displayNum2} = `;
+            const sec = (resItem.durationMs / 1000).toFixed(1);
+            const rightPart = resItem.isCorrect
+              ? `<div class="review-details"><span class="badge-right">✓ ${formatNum(resItem.userAnswer)}</span><span class="time-badge">${sec}s</span></div>`
+              : `<div class="review-details"><span class="badge-wrong">✗ ${formatNum(resItem.userAnswer)}</span><span class="badge-right">Richtig: ${formatNum(resItem.task.answer)}</span><span class="time-badge">${sec}s</span></div>`;
+            itemDiv.innerHTML = `<div class="review-eq"><span>${taskEq}</span></div>${rightPart}`;
+            gridEl.appendChild(itemDiv);
+          });
+          gridEl.style.display = 'grid';
+          document.getElementById('btn-show-test-review').style.display = 'none';
+        }
+      } catch (e) {
+        hintEl.textContent = 'Verbindungsfehler beim Prüfen des Test-Status.';
+        hintEl.style.color = '#dc2626';
+      }
+    });
   </script>
 </body>
 
