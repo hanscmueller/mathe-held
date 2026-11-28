@@ -10,6 +10,9 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@700;800;900&display=swap"
     rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
   <style>
     :root {
       --bg-color: #f0f7ff;
@@ -1325,6 +1328,18 @@
 
     let currentMcSelection = new Set();
 
+    function renderMath(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
     function renderTaskUI(task) {
       const eqContainer = document.getElementById('equation-container');
       const mcContainer = document.getElementById('mc-container');
@@ -1355,6 +1370,7 @@
           });
           grid.appendChild(btn);
         });
+        renderMath(mcContainer);
       } else {
         mcContainer.style.display = 'none';
         deferBtn.style.display = 'none';
@@ -1556,6 +1572,7 @@
         itemDiv.addEventListener('click', () => {
           itemDiv.querySelector('.mc-detail-box').classList.toggle('open');
         });
+        renderMath(itemDiv);
       }
       return itemDiv;
     }
