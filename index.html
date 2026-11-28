@@ -1374,17 +1374,38 @@
       taskStartTime = performance.now();
     }
 
+    function scoreMcTask(task, selectedSet) {
+      let matches = 0;
+      task.options.forEach((opt, i) => {
+        if (selectedSet.has(i) === Boolean(opt.correct)) matches++;
+      });
+      let points = 0;
+      if (matches === 4) points = 2;
+      else if (matches === 3) points = 1.5;
+      else if (matches === 2) points = 0.5;
+      return { points, maxPoints: 2, matches };
+    }
+
+    function formatPoints(p) {
+      return Number.isInteger(p) ? String(p) : p.toFixed(1).replace('.', ',');
+    }
+
     // Submit Answer
     function submitAnswer() {
       const currentTask = currentRoundTasks[currentTaskIndex];
       let userAnswerDisplay = '';
       let isCorrect = false;
+      let points = 0;
+      let maxPoints = 1;
 
       if (currentTask.type === 'mc') {
         if (currentMcSelection.size === 0) return;
         const selectedArr = Array.from(currentMcSelection).sort((a, b) => a - b);
         userAnswerDisplay = selectedArr.map(i => String.fromCharCode(65 + i)).join(',');
-        isCorrect = (userAnswerDisplay === currentTask.answer);
+        const mcRes = scoreMcTask(currentTask, currentMcSelection);
+        points = mcRes.points;
+        maxPoints = mcRes.maxPoints;
+        isCorrect = (points === maxPoints);
       } else {
         const rawInput = userInputEl.value.trim().replace(/\./g, ''); // ignore thousand separators if typed
         if (rawInput === '') {
@@ -1395,6 +1416,7 @@
         if (isNaN(userNum)) return;
         userAnswerDisplay = userNum;
         isCorrect = (userNum === currentTask.answer);
+        points = isCorrect ? 1 : 0;
       }
 
       const durationMs = Math.round(performance.now() - taskStartTime);
@@ -1403,6 +1425,8 @@
         task: currentTask,
         userAnswer: userAnswerDisplay,
         isCorrect: isCorrect,
+        points: points,
+        maxPoints: maxPoints,
         durationMs: durationMs,
         durationSec: (durationMs / 1000).toFixed(1)
       });
@@ -1483,9 +1507,22 @@
       const userAnsText = isMc ? res.userAnswer : formatNum(res.userAnswer);
       const rightAnsText = isMc ? res.task.answer : formatNum(res.task.answer);
 
-      const rightPart = res.isCorrect
-        ? `<div class="review-details"><span class="badge-right">✓ ${userAnsText}</span>${timeHtml}</div>`
-        : `<div class="review-details"><span class="badge-wrong">✗ ${userAnsText}</span><span class="badge-right">Richtig: ${rightAnsText}</span>${timeHtml}</div>`;
+      let rightPart = '';
+      if (isMc) {
+        const pts = res.points ?? (res.isCorrect ? 2 : 0);
+        const ptsStr = `${formatPoints(pts)} / 2 Pkt.`;
+        if (pts === 2) {
+          rightPart = `<div class="review-details"><span class="badge-right">✓ ${ptsStr}</span>${timeHtml}</div>`;
+        } else if (pts > 0) {
+          rightPart = `<div class="review-details"><span class="slow-badge">${ptsStr}</span>${timeHtml}</div>`;
+        } else {
+          rightPart = `<div class="review-details"><span class="badge-wrong">✗ ${ptsStr}</span>${timeHtml}</div>`;
+        }
+      } else {
+        rightPart = res.isCorrect
+          ? `<div class="review-details"><span class="badge-right">✓ ${userAnsText}</span>${timeHtml}</div>`
+          : `<div class="review-details"><span class="badge-wrong">✗ ${userAnsText}</span><span class="badge-right">Richtig: ${rightAnsText}</span>${timeHtml}</div>`;
+      }
 
       if (!isMc) {
         itemDiv.innerHTML = `<div class="review-eq"><span>${taskEq}</span></div>${rightPart}`;
@@ -1961,12 +1998,17 @@
       const currentTask = currentRoundTasks[currentTaskIndex];
       let userAnswerDisplay = '';
       let isCorrect = false;
+      let points = 0;
+      let maxPoints = 1;
 
       if (currentTask.type === 'mc') {
         if (currentMcSelection.size === 0) return;
         const selectedArr = Array.from(currentMcSelection).sort((a, b) => a - b);
         userAnswerDisplay = selectedArr.map(i => String.fromCharCode(65 + i)).join(',');
-        isCorrect = (userAnswerDisplay === currentTask.answer);
+        const mcRes = scoreMcTask(currentTask, currentMcSelection);
+        points = mcRes.points;
+        maxPoints = mcRes.maxPoints;
+        isCorrect = (points === maxPoints);
       } else {
         const rawInput = userInputEl.value.trim().replace(/\./g, '');
         if (rawInput === '') {
@@ -1977,6 +2019,7 @@
         if (isNaN(userNum)) return;
         userAnswerDisplay = userNum;
         isCorrect = (userNum === currentTask.answer);
+        points = isCorrect ? 1 : 0;
       }
 
       const durationMs = Math.round(performance.now() - taskStartTime);
@@ -1985,6 +2028,8 @@
         task: currentTask,
         userAnswer: userAnswerDisplay,
         isCorrect: isCorrect,
+        points: points,
+        maxPoints: maxPoints,
         durationMs: durationMs
       });
 
@@ -1999,12 +2044,17 @@
     };
 
     async function finishTestMode() {
-      const total = currentRoundResults.length;
-      const correct = currentRoundResults.filter(r => r.isCorrect).length;
+      const hasMc = currentRoundResults.some(r => r.task.type === 'mc');
+      const total = hasMc
+        ? currentRoundResults.reduce((acc, r) => acc + (r.maxPoints ?? 2), 0)
+        : currentRoundResults.length;
+      const correct = hasMc
+        ? currentRoundResults.reduce((acc, r) => acc + (r.points ?? 0), 0)
+        : currentRoundResults.filter(r => r.isCorrect).length;
       const totalDurationMs = Math.round(performance.now() - testStartTimeMs);
       const mistakes = currentRoundResults
         .filter(r => !r.isCorrect)
-        .map(r => `${r.task.displayNum1} ${r.task.displayOp} ${r.task.displayNum2} = ${formatNum(r.userAnswer)} (richtig: ${formatNum(r.task.answer)})`);
+        .map(r => `${r.task.displayNum1} ${r.task.displayOp} ${r.task.displayNum2} = ${r.task.type === 'mc' ? r.userAnswer : formatNum(r.userAnswer)} (richtig: ${r.task.type === 'mc' ? r.task.answer : formatNum(r.task.answer)})`);
 
       testPayloadToSubmit = {
         test_token: testTokenParam,
@@ -2018,9 +2068,11 @@
 
       const doneHeading = screenTestDone.querySelector('h2');
       if (doneHeading) {
-        doneHeading.textContent = (total >= TASKS_PER_ROUND) ? 'Test abgeschlossen! 🎉' : 'Zeit abgelaufen!';
+        doneHeading.textContent = (currentRoundResults.length >= currentRoundTasks.length) ? 'Test abgeschlossen! 🎉' : 'Zeit abgelaufen!';
       }
-      document.getElementById('test-done-score').textContent = `${correct} von ${total} richtig`;
+      document.getElementById('test-done-score').textContent = hasMc
+        ? `${formatPoints(correct)} von ${total} Punkten`
+        : `${correct} von ${total} richtig`;
       [screenModules, screenGame, screenSummary, screenStats, screenTestLogin].forEach(s => s.classList.remove('active'));
       screenTestDone.classList.add('active');
 
