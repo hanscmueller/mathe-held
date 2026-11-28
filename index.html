@@ -1327,14 +1327,15 @@
         eqContainer.style.display = 'none';
         mcContainer.style.display = 'block';
         deferBtn.style.display = (currentTaskIndex < currentRoundTasks.length - 1) ? 'inline-flex' : 'none';
-        currentMcSelection = new Set();
-        document.getElementById('mc-question-text').textContent = task.question;
+        currentMcSelection = new Set(task.savedSelection || []);
+        document.getElementById('mc-question-text').innerHTML = `<span style="color:#3b82f6;">${task.displayNum1}:</span> ${task.question}`;
         const grid = document.getElementById('mc-options-grid');
         grid.innerHTML = '';
         task.options.forEach((opt, idx) => {
           const btn = document.createElement('div');
-          btn.className = 'mc-option';
-          btn.innerHTML = `<span class="mc-box"></span><span>${opt.text}</span>`;
+          const isSelected = currentMcSelection.has(idx);
+          btn.className = 'mc-option' + (isSelected ? ' selected' : '');
+          btn.innerHTML = `<span class="mc-box">${isSelected ? '✓' : ''}</span><span>${opt.text}</span>`;
           btn.addEventListener('click', () => {
             if (currentMcSelection.has(idx)) {
               currentMcSelection.delete(idx);
@@ -1777,6 +1778,7 @@
 
     document.getElementById('btn-defer-task').addEventListener('click', () => {
       if (currentTaskIndex < currentRoundTasks.length - 1) {
+        currentRoundTasks[currentTaskIndex].savedSelection = Array.from(currentMcSelection);
         const deferred = currentRoundTasks.splice(currentTaskIndex, 1)[0];
         currentRoundTasks.push(deferred);
         if (isTestMode) {
