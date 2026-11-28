@@ -927,6 +927,12 @@
         title: '10. Klasse: Kreisflächen (MC)',
         badge: '⭕ Kreisflächen (MC)',
         repeatPool: []
+      },
+      potenzen10: {
+        id: 'potenzen10',
+        title: '10. Klasse: Potenzen (MC)',
+        badge: '⚡ Potenzen (MC)',
+        repeatPool: []
       }
     };
 
@@ -1686,6 +1692,7 @@
           else if (r.moduleId === 'einmaleins_anfaenger') modBadge = '⭐ 1x1 Anfänger';
           else if (r.moduleId === 'einmaleins_3er') modBadge = '☘️ 1x1 3er-Reihe';
           else if (r.moduleId === 'kreise10') modBadge = '⭕ Kreisflächen (MC)';
+          else if (r.moduleId === 'potenzen10') modBadge = '⚡ Potenzen (MC)';
           const roundTimeStr = formatDuration(r.durationMs || 0);
 
           row.innerHTML = `
