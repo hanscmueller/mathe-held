@@ -2113,6 +2113,12 @@
     testCodeInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') startTestWithCode();
     });
+    testCodeInput.addEventListener('input', () => {
+      const val = testCodeInput.value.trim();
+      if (/^\d{3}$/.test(val)) {
+        startTestWithCode();
+      }
+    });
     document.getElementById('btn-retry-submit').addEventListener('click', sendTestResult);
 
     document.getElementById('btn-show-test-review').addEventListener('click', async () => {
