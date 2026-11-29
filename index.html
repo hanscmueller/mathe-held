@@ -678,6 +678,19 @@
         <p style="color: #64748b;">Wähle das Modul aus, das du heute üben möchtest:</p>
       </div>
 
+      <!-- HEIMNETZ-BENUTZERLEISTE (nur im Heimnetz sichtbar) -->
+      <div id="home-user-bar" style="display: none; background: #f0fdf4; border: 2px solid #bbf7d0; border-radius: 14px; padding: 10px 14px; margin-bottom: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <span style="font-weight: 700; color: #166534;">🏠 Spieler:</span>
+          <select id="home-user-select" style="padding: 6px 10px; border-radius: 8px; border: 2px solid #86efac; font-size: 1rem; font-weight: 700;">
+            <option value="">-- Gast --</option>
+          </select>
+          <button type="button" class="btn btn-green" id="btn-home-add-user" style="padding: 6px 12px; font-size: 0.9rem;">+ Neu</button>
+          <button type="button" class="btn btn-secondary" id="btn-home-del-user" style="padding: 6px 10px; font-size: 0.9rem; display: none;" title="Benutzer löschen">🗑️</button>
+        </div>
+        <button type="button" class="btn" id="btn-home-top5" style="padding: 6px 14px; font-size: 0.9rem; display: none;">🏆 Meine Top 5</button>
+      </div>
+
       <div class="module-grid">
         <!-- Module 1 -->
         <div class="module-card selected" data-module="zehner20" id="card-zehner20">
@@ -791,6 +804,10 @@
         <div id="mc-container" style="display: none;">
           <div class="mc-question" id="mc-question-text"></div>
           <div class="mc-options-grid" id="mc-options-grid"></div>
+          <div id="mc-input-wrap" style="display: none; align-items: center; justify-content: center; gap: 12px; margin-top: 10px;">
+            <input type="text" id="mc-text-input" class="answer-input" style="width: 180px;" autocomplete="off" inputmode="numeric" placeholder="?">
+            <span id="mc-input-unit" style="font-size: 1.5rem; font-weight: 700; color: #475569;"></span>
+          </div>
         </div>
       </div>
 
@@ -902,6 +919,15 @@
 
       <div class="action-group">
         <button class="btn" id="btn-back-from-stats">Zurück ➔</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 5: HEIMNETZ TOP-5 BESTENLISTE -->
+    <div id="screen-home-top5" class="screen">
+      <h2 style="font-size: 1.7rem; margin-bottom: 10px; color: #1e293b;">🏆 Top 5 von <span id="top5-user-name"></span></h2>
+      <div id="home-top5-content" style="text-align: left; max-height: 420px; overflow-y: auto; margin-bottom: 14px;"></div>
+      <div class="action-group">
+        <button class="btn" id="btn-back-from-top5">Zurück ➔</button>
       </div>
     </div>
 
@@ -1355,33 +1381,47 @@
     function renderTaskUI(task) {
       const eqContainer = document.getElementById('equation-container');
       const mcContainer = document.getElementById('mc-container');
+      const mcGrid = document.getElementById('mc-options-grid');
+      const mcInputWrap = document.getElementById('mc-input-wrap');
+      const mcTextInput = document.getElementById('mc-text-input');
       const deferBtn = document.getElementById('btn-defer-task');
-      if (task.type === 'mc') {
+
+      if (task.type === 'mc' || task.type === 'input') {
         eqContainer.style.display = 'none';
         mcContainer.style.display = 'block';
         deferBtn.style.display = (currentTaskIndex < currentRoundTasks.length - 1) ? 'inline-flex' : 'none';
-        currentMcSelection = new Set(task.savedSelection || []);
         document.getElementById('mc-question-text').innerHTML = `<span style="color:#3b82f6;">${task.displayNum1}:</span> ${task.question}`;
-        const grid = document.getElementById('mc-options-grid');
-        grid.innerHTML = '';
-        task.options.forEach((opt, idx) => {
-          const btn = document.createElement('div');
-          const isSelected = currentMcSelection.has(idx);
-          btn.className = 'mc-option' + (isSelected ? ' selected' : '');
-          btn.innerHTML = `<span class="mc-box">${isSelected ? '✓' : ''}</span><span>${opt.text}</span>`;
-          btn.addEventListener('click', () => {
-            if (currentMcSelection.has(idx)) {
-              currentMcSelection.delete(idx);
-              btn.classList.remove('selected');
-              btn.querySelector('.mc-box').textContent = '';
-            } else {
-              currentMcSelection.add(idx);
-              btn.classList.add('selected');
-              btn.querySelector('.mc-box').textContent = '✓';
-            }
+
+        if (task.type === 'mc') {
+          mcGrid.style.display = 'grid';
+          mcInputWrap.style.display = 'none';
+          currentMcSelection = new Set(task.savedSelection || []);
+          mcGrid.innerHTML = '';
+          task.options.forEach((opt, idx) => {
+            const btn = document.createElement('div');
+            const isSelected = currentMcSelection.has(idx);
+            btn.className = 'mc-option' + (isSelected ? ' selected' : '');
+            btn.innerHTML = `<span class="mc-box">${isSelected ? '✓' : ''}</span><span>${opt.text}</span>`;
+            btn.addEventListener('click', () => {
+              if (currentMcSelection.has(idx)) {
+                currentMcSelection.delete(idx);
+                btn.classList.remove('selected');
+                btn.querySelector('.mc-box').textContent = '';
+              } else {
+                currentMcSelection.add(idx);
+                btn.classList.add('selected');
+                btn.querySelector('.mc-box').textContent = '✓';
+              }
+            });
+            mcGrid.appendChild(btn);
           });
-          grid.appendChild(btn);
-        });
+        } else {
+          mcGrid.style.display = 'none';
+          mcInputWrap.style.display = 'flex';
+          mcTextInput.value = task.savedInput || '';
+          document.getElementById('mc-input-unit').textContent = task.unit || '';
+          setTimeout(() => mcTextInput.focus(), 30);
+        }
         renderMath(mcContainer);
       } else {
         mcContainer.style.display = 'none';
@@ -1441,6 +1481,16 @@
         points = mcRes.points;
         maxPoints = mcRes.maxPoints;
         isCorrect = (points === maxPoints);
+      } else if (currentTask.type === 'input') {
+        const raw = document.getElementById('mc-text-input').value.trim().replace(',', '.');
+        if (raw === '') {
+          document.getElementById('mc-text-input').focus();
+          return;
+        }
+        userAnswerDisplay = raw;
+        isCorrect = (raw.toLowerCase() === String(currentTask.answer).toLowerCase());
+        points = isCorrect ? 1 : 0;
+        maxPoints = 1;
       } else {
         const rawInput = userInputEl.value.trim().replace(/\./g, ''); // ignore thousand separators if typed
         if (rawInput === '') {
@@ -1489,6 +1539,7 @@
       if (durationMs > rec.maxDurationMs) rec.maxDurationMs = durationMs;
 
       currentTaskIndex++;
+      saveTestState();
       if (currentTaskIndex < currentRoundTasks.length) {
         showTask();
       } else {
@@ -1615,6 +1666,11 @@
       // Calculate total duration for this round
       const roundDurationMs = currentRoundResults.reduce((acc, r) => acc + (r.durationMs || 0), 0);
       const avgTaskSec = (roundDurationMs / 1000 / TASKS_PER_ROUND).toFixed(1);
+
+      // Heimnetz-Score speichern, falls Benutzer gewählt
+      if (typeof saveHomeScore === 'function') {
+        saveHomeScore(selectedModuleId, correctCount, currentRoundTasks.length, roundDurationMs);
+      }
 
       // Session history
       session.roundsHistory.push({
@@ -1814,7 +1870,12 @@
 
     document.getElementById('btn-defer-task').addEventListener('click', () => {
       if (currentTaskIndex < currentRoundTasks.length - 1) {
-        currentRoundTasks[currentTaskIndex].savedSelection = Array.from(currentMcSelection);
+        const cur = currentRoundTasks[currentTaskIndex];
+        if (cur.type === 'mc') {
+          cur.savedSelection = Array.from(currentMcSelection);
+        } else if (cur.type === 'input') {
+          cur.savedInput = document.getElementById('mc-text-input').value;
+        }
         const deferred = currentRoundTasks.splice(currentTaskIndex, 1)[0];
         currentRoundTasks.push(deferred);
         if (isTestMode) {
@@ -1866,7 +1927,7 @@
     function updateFullscreenButton() {
       if (document.fullscreenElement) {
         fullscreenIcon.textContent = '✖';
-        fullscreenText.textContent = 'Beenden';
+        fullscreenText.textContent = 'Vollbild aus';
       } else {
         fullscreenIcon.textContent = '⛶';
         fullscreenText.textContent = 'Vollbild';
@@ -1911,12 +1972,44 @@
     }
 
     let isTestMode = false;
+    let isTestRunning = false;
     let testCode = '';
     let testDurationSec = 180;
     let testRemainingSec = 180;
     let testTimerInterval = null;
     let testStartTimeMs = 0;
+    let testEndEpochMs = 0;
     let testPayloadToSubmit = null;
+
+    const testStorageKey = testTokenParam ? `matheheld_active_test_${testTokenParam}` : '';
+
+    function saveTestState() {
+      if (!testStorageKey || !isTestRunning) return;
+      try {
+        localStorage.setItem(testStorageKey, JSON.stringify({
+          code: testCode,
+          moduleId: selectedModuleId,
+          durationSec: testDurationSec,
+          tasks: currentRoundTasks,
+          taskIndex: currentTaskIndex,
+          results: currentRoundResults,
+          endEpochMs: testEndEpochMs,
+          startEpochMs: Date.now() - Math.round(performance.now() - testStartTimeMs)
+        }));
+      } catch (e) {}
+    }
+
+    function clearTestState() {
+      if (!testStorageKey) return;
+      try { localStorage.removeItem(testStorageKey); } catch (e) {}
+    }
+
+    window.addEventListener('beforeunload', (e) => {
+      if (isTestMode && isTestRunning) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
 
     const screenTestLogin = document.getElementById('screen-test-login');
     const screenTestDone = document.getElementById('screen-test-done');
@@ -1939,9 +2032,52 @@
 
     if (testTokenParam && apiUrlParam) {
       isTestMode = true;
-      [screenModules, screenGame, screenSummary, screenStats, screenTestDone].forEach(s => s.classList.remove('active'));
-      screenTestLogin.classList.add('active');
-      setTimeout(() => testCodeInput.focus(), 100);
+      let restored = false;
+      try {
+        const savedRaw = localStorage.getItem(testStorageKey);
+        if (savedRaw) {
+          const saved = JSON.parse(savedRaw);
+          if (saved && saved.code && Array.isArray(saved.tasks)) {
+            testCode = saved.code;
+            selectedModuleId = saved.moduleId;
+            testDurationSec = saved.durationSec;
+            currentRoundTasks = saved.tasks;
+            currentTaskIndex = saved.taskIndex || 0;
+            currentRoundResults = saved.results || [];
+            testEndEpochMs = saved.endEpochMs;
+            testRemainingSec = Math.max(0, Math.ceil((testEndEpochMs - Date.now()) / 1000));
+            testStartTimeMs = performance.now() - Math.max(0, Date.now() - (saved.startEpochMs || Date.now()));
+            isTestRunning = true;
+
+            document.getElementById('round-meta-span').style.display = 'none';
+            testTimerBadge.style.display = 'inline-block';
+            gameModuleBadge.textContent = MODULES[selectedModuleId]?.badge || selectedModuleId;
+
+            if (testRemainingSec <= 0 || currentTaskIndex >= currentRoundTasks.length) {
+              finishTestMode();
+            } else {
+              updateTestTimerDisplay();
+              testTimerInterval = setInterval(() => {
+                testRemainingSec = Math.max(0, Math.ceil((testEndEpochMs - Date.now()) / 1000));
+                updateTestTimerDisplay();
+                if (testRemainingSec <= 0) {
+                  clearInterval(testTimerInterval);
+                  finishTestMode();
+                }
+              }, 1000);
+              showScreen('screen-game');
+              showTestTask();
+            }
+            restored = true;
+          }
+        }
+      } catch (e) {}
+
+      if (!restored) {
+        [screenModules, screenGame, screenSummary, screenStats, screenTestDone].forEach(s => s.classList.remove('active'));
+        screenTestLogin.classList.add('active');
+        setTimeout(() => testCodeInput.focus(), 100);
+      }
     }
 
     async function startTestWithCode() {
@@ -1975,26 +2111,44 @@
 
         currentRoundResults = [];
         if (Array.isArray(data.tasks) && data.tasks.length > 0) {
-          currentRoundTasks = data.tasks.map((q, idx) => ({
-            type: 'mc',
-            id: q.id,
-            level: q.level,
-            question: q.question,
-            options: q.options,
-            displayNum1: `Frage ${idx + 1}`,
-            displayOp: '(MC)',
-            displayNum2: `Stufe ${q.level}`,
-            answer: q.options.map((o, i) => o.correct ? String.fromCharCode(65 + i) : null).filter(Boolean).join(',')
-          }));
+          currentRoundTasks = data.tasks.map((q, idx) => {
+            if ((q.type || 'mc') === 'input') {
+              return {
+                type: 'input',
+                id: q.id,
+                level: q.level,
+                question: q.question,
+                unit: q.unit || '',
+                displayNum1: `Frage ${idx + 1}`,
+                displayOp: '(Eingabe)',
+                displayNum2: `Stufe ${q.level}`,
+                answer: String(q.answer).trim()
+              };
+            }
+            return {
+              type: 'mc',
+              id: q.id,
+              level: q.level,
+              question: q.question,
+              options: q.options,
+              displayNum1: `Frage ${idx + 1}`,
+              displayOp: '(MC)',
+              displayNum2: `Stufe ${q.level}`,
+              answer: q.options.map((o, i) => o.correct ? String.fromCharCode(65 + i) : null).filter(Boolean).join(',')
+            };
+          });
         } else {
           currentRoundTasks = prepareRoundTasks(selectedModuleId);
         }
         currentTaskIndex = 0;
         testStartTimeMs = performance.now();
+        testEndEpochMs = Date.now() + testDurationSec * 1000;
+        isTestRunning = true;
+        saveTestState();
 
         updateTestTimerDisplay();
         testTimerInterval = setInterval(() => {
-          testRemainingSec--;
+          testRemainingSec = Math.max(0, Math.ceil((testEndEpochMs - Date.now()) / 1000));
           updateTestTimerDisplay();
           if (testRemainingSec <= 0) {
             clearInterval(testTimerInterval);
@@ -2047,6 +2201,16 @@
         points = mcRes.points;
         maxPoints = mcRes.maxPoints;
         isCorrect = (points === maxPoints);
+      } else if (currentTask.type === 'input') {
+        const raw = document.getElementById('mc-text-input').value.trim().replace(',', '.');
+        if (raw === '') {
+          document.getElementById('mc-text-input').focus();
+          return;
+        }
+        userAnswerDisplay = raw;
+        isCorrect = (raw.toLowerCase() === String(currentTask.answer).toLowerCase());
+        points = isCorrect ? 1 : 0;
+        maxPoints = 1;
       } else {
         const rawInput = userInputEl.value.trim().replace(/\./g, '');
         if (rawInput === '') {
@@ -2072,6 +2236,7 @@
       });
 
       currentTaskIndex++;
+      saveTestState();
       if (currentTaskIndex < currentRoundTasks.length) {
         showTestTask();
       } else {
@@ -2082,11 +2247,13 @@
     };
 
     async function finishTestMode() {
-      const hasMc = currentRoundResults.some(r => r.task.type === 'mc');
-      const total = hasMc
-        ? currentRoundResults.reduce((acc, r) => acc + (r.maxPoints ?? 2), 0)
-        : currentRoundResults.length;
-      const correct = hasMc
+      isTestRunning = false;
+      clearTestState();
+      const hasMixed = currentRoundTasks.some(t => t.type === 'mc' || t.type === 'input');
+      const total = hasMixed
+        ? currentRoundTasks.reduce((acc, t) => acc + (t.type === 'mc' ? 2 : 1), 0)
+        : currentRoundTasks.length;
+      const correct = hasMixed
         ? currentRoundResults.reduce((acc, r) => acc + (r.points ?? 0), 0)
         : currentRoundResults.filter(r => r.isCorrect).length;
       const totalDurationMs = Math.round(performance.now() - testStartTimeMs);
@@ -2108,7 +2275,7 @@
       if (doneHeading) {
         doneHeading.textContent = (currentRoundResults.length >= currentRoundTasks.length) ? 'Test abgeschlossen! 🎉' : 'Zeit abgelaufen!';
       }
-      document.getElementById('test-done-score').textContent = hasMc
+      document.getElementById('test-done-score').textContent = hasMixed
         ? `${formatPoints(correct)} von ${total} Punkten`
         : `${correct} von ${total} richtig`;
       [screenModules, screenGame, screenSummary, screenStats, screenTestLogin].forEach(s => s.classList.remove('active'));
@@ -2154,6 +2321,9 @@
       if (/^\d{3}$/.test(val)) {
         startTestWithCode();
       }
+    });
+    document.getElementById('mc-text-input').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitAnswer();
     });
     document.getElementById('btn-retry-submit').addEventListener('click', sendTestResult);
 
@@ -2215,6 +2385,144 @@
       window.visualViewport.addEventListener('resize', adjustForKeyboard);
       window.visualViewport.addEventListener('scroll', adjustForKeyboard);
     }
+
+    // =========================================================================
+    // HEIMNETZ-MODUS (Benutzerverwaltung & Top 5 je Rechenthema)
+    // =========================================================================
+    let homeApiUrl = '';
+    if (window.location.hostname.endsWith('.synology.me') || window.location.hostname.startsWith('192.168.') || window.location.hostname === 'localhost') {
+      homeApiUrl = 'api.php';
+    } else {
+      try { homeApiUrl = localStorage.getItem('matheheld_home_api') || ''; } catch (e) {}
+    }
+
+    let selectedHomeUserId = '';
+    let selectedHomeUserName = '';
+
+    async function initHomeMode() {
+      if (isTestMode || !homeApiUrl) return;
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 1500);
+        const res = await fetch(`${homeApiUrl}?action=home_check`, { signal: ctrl.signal });
+        clearTimeout(t);
+        const data = await res.json();
+        if (data.ok && data.home) {
+          document.getElementById('home-user-bar').style.display = 'flex';
+          await loadHomeUsers();
+        }
+      } catch (e) {}
+    }
+
+    async function loadHomeUsers() {
+      try {
+        const res = await fetch(`${homeApiUrl}?action=home_users`);
+        const data = await res.json();
+        if (!data.ok) return;
+        const sel = document.getElementById('home-user-select');
+        const prev = localStorage.getItem('matheheld_home_user_id') || '';
+        sel.innerHTML = '<option value="">-- Gast --</option>';
+        data.users.forEach(u => {
+          const opt = document.createElement('option');
+          opt.value = u.id;
+          opt.textContent = u.name;
+          if (String(u.id) === String(prev)) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        updateHomeUserSelection();
+      } catch (e) {}
+    }
+
+    function updateHomeUserSelection() {
+      const sel = document.getElementById('home-user-select');
+      selectedHomeUserId = sel.value;
+      selectedHomeUserName = sel.options[sel.selectedIndex]?.textContent || '';
+      try { localStorage.setItem('matheheld_home_user_id', selectedHomeUserId); } catch (e) {}
+      document.getElementById('btn-home-del-user').style.display = selectedHomeUserId ? 'inline-flex' : 'none';
+      document.getElementById('btn-home-top5').style.display = selectedHomeUserId ? 'inline-flex' : 'none';
+    }
+
+    async function saveHomeScore(moduleId, correct, total, durationMs) {
+      if (!homeApiUrl || !selectedHomeUserId) return;
+      try {
+        await fetch(`${homeApiUrl}?action=home_save_score`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: selectedHomeUserId, module_id: moduleId, correct, total, duration_ms: durationMs })
+        });
+      } catch (e) {}
+    }
+
+    document.getElementById('home-user-select').addEventListener('change', updateHomeUserSelection);
+
+    document.getElementById('btn-home-add-user').addEventListener('click', async () => {
+      const name = prompt('Neuen Benutzernamen eingeben:');
+      if (!name || !name.trim()) return;
+      const res = await fetch(`${homeApiUrl}?action=home_user_add`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name.trim() })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        try { localStorage.setItem('matheheld_home_user_id', String(data.id)); } catch (e) {}
+        await loadHomeUsers();
+      }
+    });
+
+    document.getElementById('btn-home-del-user').addEventListener('click', async () => {
+      if (!selectedHomeUserId) return;
+      if (!confirm(`Benutzer „${selectedHomeUserName}“ und alle seine Top-5-Ergebnisse wirklich löschen?`)) return;
+      await fetch(`${homeApiUrl}?action=home_user_delete`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: selectedHomeUserId })
+      });
+      try { localStorage.removeItem('matheheld_home_user_id'); } catch (e) {}
+      await loadHomeUsers();
+    });
+
+    document.getElementById('btn-home-top5').addEventListener('click', async () => {
+      if (!selectedHomeUserId) return;
+      document.getElementById('top5-user-name').textContent = selectedHomeUserName;
+      const box = document.getElementById('home-top5-content');
+      box.innerHTML = '<p style="color:#64748b;">⏳ Lade Bestenliste...</p>';
+      showScreen('screen-home-top5');
+      try {
+        const res = await fetch(`${homeApiUrl}?action=home_top5&user_id=${encodeURIComponent(selectedHomeUserId)}`);
+        const data = await res.json();
+        const top5 = data.top5 || {};
+        const keys = Object.keys(top5);
+        if (keys.length === 0) {
+          box.innerHTML = '<p style="color:#64748b;">Noch keine Runden gespeichert.</p>';
+          return;
+        }
+        box.innerHTML = keys.map(mId => {
+          const title = MODULES[mId]?.title || mId;
+          const rows = top5[mId].map((r, i) => `
+            <tr>
+              <td><strong>${i + 1}.</strong></td>
+              <td><strong>${r.correct} / ${r.total}</strong></td>
+              <td>⏱ ${formatDuration(r.duration_ms)}</td>
+            </tr>
+          `).join('');
+          return `
+            <div style="margin-bottom:14px; border:2px solid #e2e8f0; border-radius:12px; overflow:hidden;">
+              <div style="background:#f1f5f9; padding:8px 12px; font-weight:700; color:#1e293b;">${title}</div>
+              <table class="history-table" style="margin:0;"><tbody>${rows}</tbody></table>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        box.innerHTML = '<p style="color:#dc2626;">Fehler beim Laden.</p>';
+      }
+    });
+
+    document.getElementById('btn-back-from-top5').addEventListener('click', () => {
+      showScreen('screen-modules');
+    });
+
+    initHomeMode();
   </script>
 </body>
 
