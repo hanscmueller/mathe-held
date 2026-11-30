@@ -37,6 +37,13 @@
       padding: 0;
       font-family: 'Fredoka', 'Nunito', sans-serif;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
     }
 
     body {
@@ -660,6 +667,9 @@
 </head>
 
 <body>
+  <div id="classroom-banner" style="display:none; position:fixed; top:0; left:0; right:0; height:28px; background:#22c55e; color:#fff; font-weight:800; font-size:0.9rem; letter-spacing:1px; align-items:center; justify-content:center; z-index:9999; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
+    🟢 TEST AKTIV
+  </div>
 
   <div class="container">
     <button id="btn-toggle-fullscreen" class="fullscreen-btn" title="Vollbild an/aus (F11)">
@@ -1979,6 +1989,8 @@
     let testTimerInterval = null;
     let testStartTimeMs = 0;
     let testEndEpochMs = 0;
+    let testTabSwitches = 0;
+    let lastTabSwitchAt = 0;
     let testPayloadToSubmit = null;
 
     const testStorageKey = testTokenParam ? `matheheld_active_test_${testTokenParam}` : '';
@@ -1993,6 +2005,7 @@
           tasks: currentRoundTasks,
           taskIndex: currentTaskIndex,
           results: currentRoundResults,
+          tabSwitches: testTabSwitches,
           endEpochMs: testEndEpochMs,
           startEpochMs: Date.now() - Math.round(performance.now() - testStartTimeMs)
         }));
@@ -2010,6 +2023,50 @@
         e.returnValue = '';
       }
     });
+
+    // Copy & Kontextmenü im Test-Modus blockieren
+    ['copy', 'cut', 'contextmenu'].forEach(evt => {
+      document.addEventListener(evt, (e) => {
+        if (isTestMode && isTestRunning) {
+          e.preventDefault();
+        }
+      });
+    });
+
+    // Tab- / App-Wechsel während des Tests zählen
+    function updateClassroomBanner() {
+      const banner = document.getElementById('classroom-banner');
+      if (!banner) return;
+      if (!isTestMode || !isTestRunning) {
+        banner.style.display = 'none';
+        document.body.style.paddingTop = '';
+        return;
+      }
+      banner.style.display = 'flex';
+      document.body.style.paddingTop = '40px';
+      if (testTabSwitches > 0) {
+        banner.style.background = '#ef4444';
+        banner.textContent = `🔴 TAB / APP VERLASSEN (${testTabSwitches}×)`;
+      } else {
+        banner.style.background = '#22c55e';
+        banner.textContent = '🟢 TEST AKTIV';
+      }
+    }
+
+    function recordTabSwitch() {
+      if (!isTestMode || !isTestRunning) return;
+      const now = Date.now();
+      if (now - lastTabSwitchAt > 1000) {
+        lastTabSwitchAt = now;
+        testTabSwitches++;
+        saveTestState();
+        updateClassroomBanner();
+      }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) recordTabSwitch();
+    });
+    window.addEventListener('blur', recordTabSwitch);
 
     const screenTestLogin = document.getElementById('screen-test-login');
     const screenTestDone = document.getElementById('screen-test-done');
@@ -2044,6 +2101,7 @@
             currentRoundTasks = saved.tasks;
             currentTaskIndex = saved.taskIndex || 0;
             currentRoundResults = saved.results || [];
+            testTabSwitches = saved.tabSwitches || 0;
             testEndEpochMs = saved.endEpochMs;
             testRemainingSec = Math.max(0, Math.ceil((testEndEpochMs - Date.now()) / 1000));
             testStartTimeMs = performance.now() - Math.max(0, Date.now() - (saved.startEpochMs || Date.now()));
@@ -2056,6 +2114,7 @@
             if (testRemainingSec <= 0 || currentTaskIndex >= currentRoundTasks.length) {
               finishTestMode();
             } else {
+              updateClassroomBanner();
               updateTestTimerDisplay();
               testTimerInterval = setInterval(() => {
                 testRemainingSec = Math.max(0, Math.ceil((testEndEpochMs - Date.now()) / 1000));
@@ -2145,6 +2204,7 @@
         testEndEpochMs = Date.now() + testDurationSec * 1000;
         isTestRunning = true;
         saveTestState();
+        updateClassroomBanner();
 
         updateTestTimerDisplay();
         testTimerInterval = setInterval(() => {
@@ -2248,6 +2308,7 @@
 
     async function finishTestMode() {
       isTestRunning = false;
+      updateClassroomBanner();
       clearTestState();
       const hasMixed = currentRoundTasks.some(t => t.type === 'mc' || t.type === 'input');
       const total = hasMixed
@@ -2268,7 +2329,8 @@
         total: total,
         duration_ms: totalDurationMs,
         mistakes: mistakes,
-        device_id: getDeviceId()
+        device_id: getDeviceId(),
+        tab_switches: testTabSwitches
       };
 
       const doneHeading = screenTestDone.querySelector('h2');
