@@ -41,7 +41,8 @@
       -webkit-touch-callout: none;
     }
 
-    input, textarea {
+    input,
+    textarea {
       user-select: text;
       -webkit-user-select: text;
     }
@@ -663,11 +664,17 @@
       font-family: 'Fredoka', 'Nunito', sans-serif !important;
       font-style: normal !important;
     }
+
+    .katex .katex-html .mrel,
+    .katex .katex-html .mrel * {
+      font-family: KaTeX_Main !important;
+    }
   </style>
 </head>
 
 <body>
-  <div id="classroom-banner" style="display:none; position:fixed; top:0; left:0; right:0; height:42px; background:#22c55e; color:#fff; font-weight:800; font-size:1.05rem; letter-spacing:1px; align-items:center; justify-content:center; z-index:9999; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
+  <div id="classroom-banner"
+    style="display:none; position:fixed; top:0; left:0; right:0; height:42px; background:#22c55e; color:#fff; font-weight:800; font-size:1.05rem; letter-spacing:1px; align-items:center; justify-content:center; z-index:9999; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
     🟢 TEST AKTIV
   </div>
 
@@ -689,16 +696,21 @@
       </div>
 
       <!-- HEIMNETZ-BENUTZERLEISTE (nur im Heimnetz sichtbar) -->
-      <div id="home-user-bar" style="display: none; background: #f0fdf4; border: 2px solid #bbf7d0; border-radius: 14px; padding: 10px 14px; margin-bottom: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+      <div id="home-user-bar"
+        style="display: none; background: #f0fdf4; border: 2px solid #bbf7d0; border-radius: 14px; padding: 10px 14px; margin-bottom: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
           <span style="font-weight: 700; color: #166534;">🏠 Spieler:</span>
-          <select id="home-user-select" style="padding: 6px 10px; border-radius: 8px; border: 2px solid #86efac; font-size: 1rem; font-weight: 700;">
+          <select id="home-user-select"
+            style="padding: 6px 10px; border-radius: 8px; border: 2px solid #86efac; font-size: 1rem; font-weight: 700;">
             <option value="">-- Gast --</option>
           </select>
-          <button type="button" class="btn btn-green" id="btn-home-add-user" style="padding: 6px 12px; font-size: 0.9rem;">+ Neu</button>
-          <button type="button" class="btn btn-secondary" id="btn-home-del-user" style="padding: 6px 10px; font-size: 0.9rem; display: none;" title="Benutzer löschen">🗑️</button>
+          <button type="button" class="btn btn-green" id="btn-home-add-user"
+            style="padding: 6px 12px; font-size: 0.9rem;">+ Neu</button>
+          <button type="button" class="btn btn-secondary" id="btn-home-del-user"
+            style="padding: 6px 10px; font-size: 0.9rem; display: none;" title="Benutzer löschen">🗑️</button>
         </div>
-        <button type="button" class="btn" id="btn-home-top5" style="padding: 6px 14px; font-size: 0.9rem; display: none;">🏆 Meine Top 5</button>
+        <button type="button" class="btn" id="btn-home-top5"
+          style="padding: 6px 14px; font-size: 0.9rem; display: none;">🏆 Meine Top 5</button>
       </div>
 
       <div class="module-grid">
@@ -814,9 +826,15 @@
         <div id="mc-container" style="display: none;">
           <div class="mc-question" id="mc-question-text"></div>
           <div class="mc-options-grid" id="mc-options-grid"></div>
-          <div id="mc-input-wrap" style="display: none; align-items: center; justify-content: center; gap: 12px; margin-top: 10px;">
-            <input type="text" id="mc-text-input" class="answer-input" style="width: 180px;" autocomplete="off" inputmode="numeric" placeholder="?">
+          <div id="mc-input-wrap"
+            style="display: none; align-items: center; justify-content: center; gap: 12px; margin-top: 10px;">
+            <input type="text" id="mc-text-input" class="answer-input" style="width: 180px;" autocomplete="off"
+              inputmode="numeric" placeholder="?">
             <span id="mc-input-unit" style="font-size: 1.5rem; font-weight: 700; color: #475569;"></span>
+          </div>
+          <div id="mc-freetext-wrap" style="display: none; margin-top: 10px;">
+            <textarea id="mc-freetext-input" rows="4" placeholder="Schreibe hier deine Erklärung oder Lösung..."
+              style="width: 100%; padding: 12px 14px; font-size: 1.1rem; border: 3px solid #3b82f6; border-radius: 14px; outline: none; resize: vertical; font-family: inherit;"></textarea>
           </div>
         </div>
       </div>
@@ -934,8 +952,10 @@
 
     <!-- SCREEN 5: HEIMNETZ TOP-5 BESTENLISTE -->
     <div id="screen-home-top5" class="screen">
-      <h2 style="font-size: 1.7rem; margin-bottom: 10px; color: #1e293b;">🏆 Top 5 von <span id="top5-user-name"></span></h2>
-      <div id="home-top5-content" style="text-align: left; max-height: 420px; overflow-y: auto; margin-bottom: 14px;"></div>
+      <h2 style="font-size: 1.7rem; margin-bottom: 10px; color: #1e293b;">🏆 Top 5 von <span id="top5-user-name"></span>
+      </h2>
+      <div id="home-top5-content" style="text-align: left; max-height: 420px; overflow-y: auto; margin-bottom: 14px;">
+      </div>
       <div class="action-group">
         <button class="btn" id="btn-back-from-top5">Zurück ➔</button>
       </div>
@@ -1394,9 +1414,11 @@
       const mcGrid = document.getElementById('mc-options-grid');
       const mcInputWrap = document.getElementById('mc-input-wrap');
       const mcTextInput = document.getElementById('mc-text-input');
+      const mcFreetextWrap = document.getElementById('mc-freetext-wrap');
+      const mcFreetextInput = document.getElementById('mc-freetext-input');
       const deferBtn = document.getElementById('btn-defer-task');
 
-      if (task.type === 'mc' || task.type === 'input') {
+      if (task.type === 'mc' || task.type === 'input' || task.type === 'freetext') {
         eqContainer.style.display = 'none';
         mcContainer.style.display = 'block';
         deferBtn.style.display = (currentTaskIndex < currentRoundTasks.length - 1) ? 'inline-flex' : 'none';
@@ -1405,6 +1427,7 @@
         if (task.type === 'mc') {
           mcGrid.style.display = 'grid';
           mcInputWrap.style.display = 'none';
+          mcFreetextWrap.style.display = 'none';
           currentMcSelection = new Set(task.savedSelection || []);
           mcGrid.innerHTML = '';
           task.options.forEach((opt, idx) => {
@@ -1425,12 +1448,19 @@
             });
             mcGrid.appendChild(btn);
           });
-        } else {
+        } else if (task.type === 'input') {
           mcGrid.style.display = 'none';
+          mcFreetextWrap.style.display = 'none';
           mcInputWrap.style.display = 'flex';
           mcTextInput.value = task.savedInput || '';
           document.getElementById('mc-input-unit').textContent = task.unit || '';
           setTimeout(() => mcTextInput.focus(), 30);
+        } else {
+          mcGrid.style.display = 'none';
+          mcInputWrap.style.display = 'none';
+          mcFreetextWrap.style.display = 'block';
+          mcFreetextInput.value = task.savedFreetext || '';
+          setTimeout(() => mcFreetextInput.focus(), 30);
         }
         renderMath(mcContainer);
       } else {
@@ -1501,6 +1531,16 @@
         isCorrect = (raw.toLowerCase() === String(currentTask.answer).toLowerCase());
         points = isCorrect ? 1 : 0;
         maxPoints = 1;
+      } else if (currentTask.type === 'freetext') {
+        const raw = document.getElementById('mc-freetext-input').value.trim();
+        if (raw === '') {
+          document.getElementById('mc-freetext-input').focus();
+          return;
+        }
+        userAnswerDisplay = raw;
+        isCorrect = false;
+        points = 0;
+        maxPoints = currentTask.maxPoints || 2;
       } else {
         const rawInput = userInputEl.value.trim().replace(/\./g, ''); // ignore thousand separators if typed
         if (rawInput === '') {
@@ -1604,7 +1644,9 @@
       const rightAnsText = isMc ? res.task.answer : formatNum(res.task.answer);
 
       let rightPart = '';
-      if (isMc) {
+      if (res.task.type === 'freetext') {
+        rightPart = `<div class="review-details"><span class="slow-badge">⏳ wird geprüft (max. ${res.maxPoints ?? 2} Pkt.)</span>${timeHtml}</div>`;
+      } else if (isMc) {
         const pts = res.points ?? (res.isCorrect ? 2 : 0);
         const ptsStr = `${formatPoints(pts)} / 2 Pkt.`;
         if (pts === 2) {
@@ -1885,6 +1927,8 @@
           cur.savedSelection = Array.from(currentMcSelection);
         } else if (cur.type === 'input') {
           cur.savedInput = document.getElementById('mc-text-input').value;
+        } else if (cur.type === 'freetext') {
+          cur.savedFreetext = document.getElementById('mc-freetext-input').value;
         }
         const deferred = currentRoundTasks.splice(currentTaskIndex, 1)[0];
         currentRoundTasks.push(deferred);
@@ -2009,12 +2053,12 @@
           endEpochMs: testEndEpochMs,
           startEpochMs: Date.now() - Math.round(performance.now() - testStartTimeMs)
         }));
-      } catch (e) {}
+      } catch (e) { }
     }
 
     function clearTestState() {
       if (!testStorageKey) return;
-      try { localStorage.removeItem(testStorageKey); } catch (e) {}
+      try { localStorage.removeItem(testStorageKey); } catch (e) { }
     }
 
     window.addEventListener('beforeunload', (e) => {
@@ -2066,7 +2110,6 @@
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) recordTabSwitch();
     });
-    window.addEventListener('blur', recordTabSwitch);
 
     const screenTestLogin = document.getElementById('screen-test-login');
     const screenTestDone = document.getElementById('screen-test-done');
@@ -2130,7 +2173,7 @@
             restored = true;
           }
         }
-      } catch (e) {}
+      } catch (e) { }
 
       if (!restored) {
         [screenModules, screenGame, screenSummary, screenStats, screenTestDone].forEach(s => s.classList.remove('active'));
@@ -2171,6 +2214,20 @@
         currentRoundResults = [];
         if (Array.isArray(data.tasks) && data.tasks.length > 0) {
           currentRoundTasks = data.tasks.map((q, idx) => {
+            if ((q.type || 'mc') === 'freetext') {
+              return {
+                type: 'freetext',
+                id: q.id,
+                level: q.level,
+                question: q.question,
+                sampleAnswer: q.sampleAnswer || '',
+                maxPoints: q.maxPoints || 2,
+                displayNum1: `Frage ${idx + 1}`,
+                displayOp: '(Freitext)',
+                displayNum2: `Stufe ${q.level}`,
+                answer: q.sampleAnswer || ''
+              };
+            }
             if ((q.type || 'mc') === 'input') {
               return {
                 type: 'input',
@@ -2271,6 +2328,16 @@
         isCorrect = (raw.toLowerCase() === String(currentTask.answer).toLowerCase());
         points = isCorrect ? 1 : 0;
         maxPoints = 1;
+      } else if (currentTask.type === 'freetext') {
+        const raw = document.getElementById('mc-freetext-input').value.trim();
+        if (raw === '') {
+          document.getElementById('mc-freetext-input').focus();
+          return;
+        }
+        userAnswerDisplay = raw;
+        isCorrect = false;
+        points = 0;
+        maxPoints = currentTask.maxPoints || 2;
       } else {
         const rawInput = userInputEl.value.trim().replace(/\./g, '');
         if (rawInput === '') {
@@ -2290,6 +2357,7 @@
         task: currentTask,
         userAnswer: userAnswerDisplay,
         isCorrect: isCorrect,
+        pendingReview: currentTask.type === 'freetext',
         points: points,
         maxPoints: maxPoints,
         durationMs: durationMs
@@ -2310,17 +2378,56 @@
       isTestRunning = false;
       updateClassroomBanner();
       clearTestState();
-      const hasMixed = currentRoundTasks.some(t => t.type === 'mc' || t.type === 'input');
+      const hasMixed = currentRoundTasks.some(t => t.type === 'mc' || t.type === 'input' || t.type === 'freetext');
+      const hasPending = currentRoundTasks.some(t => t.type === 'freetext');
       const total = hasMixed
-        ? currentRoundTasks.reduce((acc, t) => acc + (t.type === 'mc' ? 2 : 1), 0)
+        ? currentRoundTasks.reduce((acc, t) => acc + (t.maxPoints ?? (t.type === 'mc' ? 2 : 1)), 0)
         : currentRoundTasks.length;
       const correct = hasMixed
         ? currentRoundResults.reduce((acc, r) => acc + (r.points ?? 0), 0)
         : currentRoundResults.filter(r => r.isCorrect).length;
       const totalDurationMs = Math.round(performance.now() - testStartTimeMs);
       const mistakes = currentRoundResults
-        .filter(r => !r.isCorrect)
+        .filter(r => !r.isCorrect && r.task.type !== 'freetext')
         .map(r => `${r.task.displayNum1} ${r.task.displayOp} ${r.task.displayNum2} = ${r.task.type === 'mc' ? r.userAnswer : formatNum(r.userAnswer)} (richtig: ${r.task.type === 'mc' ? r.task.answer : formatNum(r.task.answer)})`);
+
+      const details = currentRoundResults.map((r, idx) => {
+        const isMc = r.task.type === 'mc';
+        let userAnsReadable = '';
+        let correctAnsReadable = '';
+        if (isMc) {
+          const pickedSet = new Set(String(r.userAnswer).split(',').filter(Boolean));
+          userAnsReadable = r.task.options
+            .map((o, i) => pickedSet.has(String.fromCharCode(65 + i)) ? o.text : null)
+            .filter(Boolean).join(' | ') || '–';
+          correctAnsReadable = r.task.options
+            .filter(o => o.correct)
+            .map(o => o.text).join(' | ');
+        } else if (r.task.type === 'input') {
+          userAnsReadable = String(r.userAnswer) + (r.task.unit ? ' ' + r.task.unit : '');
+          correctAnsReadable = String(r.task.answer) + (r.task.unit ? ' ' + r.task.unit : '');
+        } else if (r.task.type === 'freetext') {
+          userAnsReadable = String(r.userAnswer || '');
+          correctAnsReadable = String(r.task.sampleAnswer || '');
+        } else {
+          userAnsReadable = formatNum(r.userAnswer);
+          correctAnsReadable = formatNum(r.task.answer);
+        }
+        return {
+          nr: idx + 1,
+          type: r.task.type || 'math',
+          question: (isMc || r.task.type === 'input' || r.task.type === 'freetext')
+            ? r.task.question
+            : `${r.task.displayNum1} ${r.task.displayOp} ${r.task.displayNum2}`,
+          userAnswer: userAnsReadable,
+          correctAnswer: correctAnsReadable,
+          points: r.points ?? (r.isCorrect ? 1 : 0),
+          maxPoints: r.maxPoints ?? (isMc || r.task.type === 'freetext' ? 2 : 1),
+          isCorrect: !!r.isCorrect,
+          pendingReview: r.task.type === 'freetext',
+          comment: ''
+        };
+      });
 
       testPayloadToSubmit = {
         test_token: testTokenParam,
@@ -2329,6 +2436,7 @@
         total: total,
         duration_ms: totalDurationMs,
         mistakes: mistakes,
+        details: details,
         device_id: getDeviceId(),
         tab_switches: testTabSwitches
       };
@@ -2338,7 +2446,7 @@
         doneHeading.textContent = (currentRoundResults.length >= currentRoundTasks.length) ? 'Test abgeschlossen! 🎉' : 'Zeit abgelaufen!';
       }
       document.getElementById('test-done-score').textContent = hasMixed
-        ? `${formatPoints(correct)} von ${total} Punkten`
+        ? `${formatPoints(correct)} von ${total} Punkten` + (hasPending ? ' (vorläufig)' : '')
         : `${correct} von ${total} richtig`;
       [screenModules, screenGame, screenSummary, screenStats, screenTestLogin].forEach(s => s.classList.remove('active'));
       screenTestDone.classList.add('active');
@@ -2455,7 +2563,7 @@
     if (window.location.hostname.endsWith('.synology.me') || window.location.hostname.startsWith('192.168.') || window.location.hostname === 'localhost') {
       homeApiUrl = 'api.php';
     } else {
-      try { homeApiUrl = localStorage.getItem('matheheld_home_api') || ''; } catch (e) {}
+      try { homeApiUrl = localStorage.getItem('matheheld_home_api') || ''; } catch (e) { }
     }
 
     let selectedHomeUserId = '';
@@ -2473,7 +2581,7 @@
           document.getElementById('home-user-bar').style.display = 'flex';
           await loadHomeUsers();
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     async function loadHomeUsers() {
@@ -2492,14 +2600,14 @@
           sel.appendChild(opt);
         });
         updateHomeUserSelection();
-      } catch (e) {}
+      } catch (e) { }
     }
 
     function updateHomeUserSelection() {
       const sel = document.getElementById('home-user-select');
       selectedHomeUserId = sel.value;
       selectedHomeUserName = sel.options[sel.selectedIndex]?.textContent || '';
-      try { localStorage.setItem('matheheld_home_user_id', selectedHomeUserId); } catch (e) {}
+      try { localStorage.setItem('matheheld_home_user_id', selectedHomeUserId); } catch (e) { }
       document.getElementById('btn-home-del-user').style.display = selectedHomeUserId ? 'inline-flex' : 'none';
       document.getElementById('btn-home-top5').style.display = selectedHomeUserId ? 'inline-flex' : 'none';
     }
@@ -2512,7 +2620,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ user_id: selectedHomeUserId, module_id: moduleId, correct, total, duration_ms: durationMs })
         });
-      } catch (e) {}
+      } catch (e) { }
     }
 
     document.getElementById('home-user-select').addEventListener('change', updateHomeUserSelection);
@@ -2527,7 +2635,7 @@
       });
       const data = await res.json();
       if (data.ok) {
-        try { localStorage.setItem('matheheld_home_user_id', String(data.id)); } catch (e) {}
+        try { localStorage.setItem('matheheld_home_user_id', String(data.id)); } catch (e) { }
         await loadHomeUsers();
       }
     });
@@ -2540,7 +2648,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: selectedHomeUserId })
       });
-      try { localStorage.removeItem('matheheld_home_user_id'); } catch (e) {}
+      try { localStorage.removeItem('matheheld_home_user_id'); } catch (e) { }
       await loadHomeUsers();
     });
 
@@ -2561,13 +2669,21 @@
         }
         box.innerHTML = keys.map(mId => {
           const title = MODULES[mId]?.title || mId;
-          const rows = top5[mId].map((r, i) => `
+          const rows = top5[mId].map((r, i) => {
+            let dateStr = '';
+            if (r.created_at) {
+              const m = String(r.created_at).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+              dateStr = m ? `${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr` : String(r.created_at).replace(/</g, '&lt;');
+            }
+            return `
             <tr>
               <td><strong>${i + 1}.</strong></td>
               <td><strong>${r.correct} / ${r.total}</strong></td>
               <td>⏱ ${formatDuration(r.duration_ms)}</td>
+              <td style="color:#64748b; font-size:0.85rem; text-align:right;">${dateStr}</td>
             </tr>
-          `).join('');
+          `;
+          }).join('');
           return `
             <div style="margin-bottom:14px; border:2px solid #e2e8f0; border-radius:12px; overflow:hidden;">
               <div style="background:#f1f5f9; padding:8px 12px; font-weight:700; color:#1e293b;">${title}</div>
