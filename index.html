@@ -842,6 +842,7 @@
       <div class="action-group">
         <button class="btn btn-green" id="btn-submit-answer">Weiter (Enter) ➔</button>
         <button class="btn btn-secondary" id="btn-defer-task" style="display: none;">Später lösen ⏭️</button>
+        <button class="btn btn-secondary" id="btn-abort-round" style="display: none;">Runde abbrechen ✖️</button>
       </div>
       <p class="keypad-hint">Tippe das Ergebnis ein und drücke <strong>Enter</strong> für die nächste Aufgabe.</p>
     </div>
@@ -997,6 +998,12 @@
         id: 'kreise10',
         title: '10. Klasse: Kreisflächen (MC)',
         badge: '⭕ Kreisflächen (MC)',
+        repeatPool: []
+      },
+      kreise10_test: {
+        id: 'kreise10_test',
+        title: 'Kreisflächen Test',
+        badge: '⭕ Kreisflächen Test',
         repeatPool: []
       },
       potenzen10: {
@@ -1390,6 +1397,7 @@
       currentRoundResults = [];
       currentRoundNumEl.textContent = session.currentRoundNumber;
       gameModuleBadge.textContent = activeModule.badge;
+      document.getElementById('btn-abort-round').style.display = isTestMode ? 'none' : 'inline-flex';
       showTask();
       showScreen('screen-game');
     }
@@ -1829,6 +1837,7 @@
           else if (r.moduleId === 'einmaleins_anfaenger') modBadge = '⭐ 1x1 Anfänger';
           else if (r.moduleId === 'einmaleins_3er') modBadge = '☘️ 1x1 3er-Reihe';
           else if (r.moduleId === 'kreise10') modBadge = '⭕ Kreisflächen (MC)';
+          else if (r.moduleId === 'kreise10_test') modBadge = '⭕ Kreisflächen Test';
           else if (r.moduleId === 'potenzen10') modBadge = '⚡ Potenzen (MC)';
           const roundTimeStr = formatDuration(r.durationMs || 0);
 
@@ -1938,6 +1947,27 @@
           showTask();
         }
       }
+    });
+
+    document.getElementById('btn-abort-round').addEventListener('click', () => {
+      if (isTestMode) return;
+      if (!confirm('Runde wirklich abbrechen? Diese Runde wird dann nicht gewertet.')) return;
+      currentRoundResults.forEach(r => {
+        session.totalAnswered = Math.max(0, session.totalAnswered - 1);
+        if (r.isCorrect) session.totalCorrect = Math.max(0, session.totalCorrect - 1);
+        const key = taskKey(r.task);
+        const rec = session.allTaskRecords[key];
+        if (rec) {
+          rec.attempts = Math.max(0, rec.attempts - 1);
+          if (!r.isCorrect) rec.wrongCount = Math.max(0, rec.wrongCount - 1);
+          rec.totalDurationMs = Math.max(0, rec.totalDurationMs - r.durationMs);
+          if (rec.attempts <= 0) delete session.allTaskRecords[key];
+        }
+      });
+      currentRoundTasks = [];
+      currentRoundResults = [];
+      currentTaskIndex = 0;
+      showScreen('screen-modules');
     });
 
     userInputEl.addEventListener('keydown', (e) => {
@@ -2132,6 +2162,14 @@
 
     if (testTokenParam && apiUrlParam) {
       isTestMode = true;
+      if (urlParams.get('new_pin') === '1') {
+        clearTestState();
+        urlParams.delete('new_pin');
+        const cleanSearch = urlParams.toString();
+        try {
+          history.replaceState(null, '', window.location.pathname + (cleanSearch ? '?' + cleanSearch : ''));
+        } catch (e) { }
+      }
       let restored = false;
       try {
         const savedRaw = localStorage.getItem(testStorageKey);
@@ -2165,6 +2203,8 @@
                 if (testRemainingSec <= 0) {
                   clearInterval(testTimerInterval);
                   finishTestMode();
+                } else if (testRemainingSec % 5 === 0) {
+                  sendTestProgress();
                 }
               }, 1000);
               showScreen('screen-game');
@@ -2270,6 +2310,8 @@
           if (testRemainingSec <= 0) {
             clearInterval(testTimerInterval);
             finishTestMode();
+          } else if (testRemainingSec % 5 === 0) {
+            sendTestProgress();
           }
         }, 1000);
 
@@ -2289,11 +2331,64 @@
     function showTestTask() {
       const task = currentRoundTasks[currentTaskIndex];
       const roundSize = currentRoundTasks.length;
+      document.getElementById('btn-abort-round').style.display = 'none';
       renderTaskUI(task);
       document.getElementById('task-meta-span').textContent = `Aufgabe ${currentTaskIndex + 1} / ${roundSize}`;
       const pct = (currentTaskIndex / roundSize) * 100;
       progressFillEl.style.width = `${pct}%`;
       taskStartTime = performance.now();
+    }
+
+    function evaluateCurrentTaskAnswer(currentTask, focusOnEmpty = false) {
+      let userAnswerDisplay = '';
+      let isCorrect = false;
+      let points = 0;
+      let maxPoints = 1;
+
+      if (currentTask.type === 'mc') {
+        if (currentMcSelection.size === 0) return null;
+        const selectedArr = Array.from(currentMcSelection).sort((a, b) => a - b);
+        userAnswerDisplay = selectedArr.map(i => String.fromCharCode(65 + i)).join(',');
+        const mcRes = scoreMcTask(currentTask, currentMcSelection);
+        points = mcRes.points;
+        maxPoints = mcRes.maxPoints;
+        isCorrect = (points === maxPoints);
+      } else if (currentTask.type === 'input') {
+        const el = document.getElementById('mc-text-input');
+        const raw = el.value.trim().replace(',', '.');
+        if (raw === '') {
+          if (focusOnEmpty) el.focus();
+          return null;
+        }
+        userAnswerDisplay = raw;
+        isCorrect = (raw.toLowerCase() === String(currentTask.answer).toLowerCase());
+        points = isCorrect ? 1 : 0;
+        maxPoints = 1;
+      } else if (currentTask.type === 'freetext') {
+        const el = document.getElementById('mc-freetext-input');
+        const raw = el.value.trim();
+        if (raw === '') {
+          if (focusOnEmpty) el.focus();
+          return null;
+        }
+        userAnswerDisplay = raw;
+        isCorrect = false;
+        points = 0;
+        maxPoints = currentTask.maxPoints || 2;
+      } else {
+        const rawInput = userInputEl.value.trim().replace(/\./g, '');
+        if (rawInput === '') {
+          if (focusOnEmpty) userInputEl.focus();
+          return null;
+        }
+        const userNum = parseInt(rawInput, 10);
+        if (isNaN(userNum)) return null;
+        userAnswerDisplay = userNum;
+        isCorrect = (userNum === currentTask.answer);
+        points = isCorrect ? 1 : 0;
+      }
+
+      return { userAnswerDisplay, isCorrect, points, maxPoints };
     }
 
     // Im Test-Modus submitAnswer überschreiben/erweitern
@@ -2305,61 +2400,18 @@
       if (testRemainingSec <= 0) return;
 
       const currentTask = currentRoundTasks[currentTaskIndex];
-      let userAnswerDisplay = '';
-      let isCorrect = false;
-      let points = 0;
-      let maxPoints = 1;
-
-      if (currentTask.type === 'mc') {
-        if (currentMcSelection.size === 0) return;
-        const selectedArr = Array.from(currentMcSelection).sort((a, b) => a - b);
-        userAnswerDisplay = selectedArr.map(i => String.fromCharCode(65 + i)).join(',');
-        const mcRes = scoreMcTask(currentTask, currentMcSelection);
-        points = mcRes.points;
-        maxPoints = mcRes.maxPoints;
-        isCorrect = (points === maxPoints);
-      } else if (currentTask.type === 'input') {
-        const raw = document.getElementById('mc-text-input').value.trim().replace(',', '.');
-        if (raw === '') {
-          document.getElementById('mc-text-input').focus();
-          return;
-        }
-        userAnswerDisplay = raw;
-        isCorrect = (raw.toLowerCase() === String(currentTask.answer).toLowerCase());
-        points = isCorrect ? 1 : 0;
-        maxPoints = 1;
-      } else if (currentTask.type === 'freetext') {
-        const raw = document.getElementById('mc-freetext-input').value.trim();
-        if (raw === '') {
-          document.getElementById('mc-freetext-input').focus();
-          return;
-        }
-        userAnswerDisplay = raw;
-        isCorrect = false;
-        points = 0;
-        maxPoints = currentTask.maxPoints || 2;
-      } else {
-        const rawInput = userInputEl.value.trim().replace(/\./g, '');
-        if (rawInput === '') {
-          userInputEl.focus();
-          return;
-        }
-        const userNum = parseInt(rawInput, 10);
-        if (isNaN(userNum)) return;
-        userAnswerDisplay = userNum;
-        isCorrect = (userNum === currentTask.answer);
-        points = isCorrect ? 1 : 0;
-      }
+      const evaluated = evaluateCurrentTaskAnswer(currentTask, true);
+      if (!evaluated) return;
 
       const durationMs = Math.round(performance.now() - taskStartTime);
 
       currentRoundResults.push({
         task: currentTask,
-        userAnswer: userAnswerDisplay,
-        isCorrect: isCorrect,
+        userAnswer: evaluated.userAnswerDisplay,
+        isCorrect: evaluated.isCorrect,
         pendingReview: currentTask.type === 'freetext',
-        points: points,
-        maxPoints: maxPoints,
+        points: evaluated.points,
+        maxPoints: evaluated.maxPoints,
         durationMs: durationMs
       });
 
@@ -2367,6 +2419,7 @@
       saveTestState();
       if (currentTaskIndex < currentRoundTasks.length) {
         showTestTask();
+        sendTestProgress();
       } else {
         clearInterval(testTimerInterval);
         progressFillEl.style.width = '100%';
@@ -2374,12 +2427,9 @@
       }
     };
 
-    async function finishTestMode() {
-      isTestRunning = false;
-      updateClassroomBanner();
-      clearTestState();
+    function buildTestPayload() {
       const hasMixed = currentRoundTasks.some(t => t.type === 'mc' || t.type === 'input' || t.type === 'freetext');
-      const hasPending = currentRoundTasks.some(t => t.type === 'freetext');
+      const hasPending = currentRoundResults.some(r => r.task.type === 'freetext');
       const total = hasMixed
         ? currentRoundTasks.reduce((acc, t) => acc + (t.maxPoints ?? (t.type === 'mc' ? 2 : 1)), 0)
         : currentRoundTasks.length;
@@ -2391,59 +2441,136 @@
         .filter(r => !r.isCorrect && r.task.type !== 'freetext')
         .map(r => `${r.task.displayNum1} ${r.task.displayOp} ${r.task.displayNum2} = ${r.task.type === 'mc' ? r.userAnswer : formatNum(r.userAnswer)} (richtig: ${r.task.type === 'mc' ? r.task.answer : formatNum(r.task.answer)})`);
 
-      const details = currentRoundResults.map((r, idx) => {
-        const isMc = r.task.type === 'mc';
+      const details = currentRoundTasks.map((task, idx) => {
+        const r = currentRoundResults[idx];
+        const isMc = task.type === 'mc';
         let userAnsReadable = '';
         let correctAnsReadable = '';
         if (isMc) {
-          const pickedSet = new Set(String(r.userAnswer).split(',').filter(Boolean));
-          userAnsReadable = r.task.options
-            .map((o, i) => pickedSet.has(String.fromCharCode(65 + i)) ? o.text : null)
-            .filter(Boolean).join(' | ') || '–';
-          correctAnsReadable = r.task.options
+          if (r) {
+            const pickedSet = new Set(String(r.userAnswer).split(',').filter(Boolean));
+            userAnsReadable = task.options
+              .map((o, i) => pickedSet.has(String.fromCharCode(65 + i)) ? o.text : null)
+              .filter(Boolean).join(' | ') || '–';
+          }
+          correctAnsReadable = task.options
             .filter(o => o.correct)
             .map(o => o.text).join(' | ');
-        } else if (r.task.type === 'input') {
-          userAnsReadable = String(r.userAnswer) + (r.task.unit ? ' ' + r.task.unit : '');
-          correctAnsReadable = String(r.task.answer) + (r.task.unit ? ' ' + r.task.unit : '');
-        } else if (r.task.type === 'freetext') {
-          userAnsReadable = String(r.userAnswer || '');
-          correctAnsReadable = String(r.task.sampleAnswer || '');
+        } else if (task.type === 'input') {
+          if (r) userAnsReadable = String(r.userAnswer) + (task.unit ? ' ' + task.unit : '');
+          correctAnsReadable = String(task.answer) + (task.unit ? ' ' + task.unit : '');
+        } else if (task.type === 'freetext') {
+          if (r) userAnsReadable = String(r.userAnswer || '');
+          correctAnsReadable = String(task.sampleAnswer || '');
         } else {
-          userAnsReadable = formatNum(r.userAnswer);
-          correctAnsReadable = formatNum(r.task.answer);
+          if (r) userAnsReadable = formatNum(r.userAnswer);
+          correctAnsReadable = formatNum(task.answer);
         }
+
+        const questionText = (isMc || task.type === 'input' || task.type === 'freetext')
+          ? task.question
+          : `${task.displayNum1} ${task.displayOp} ${task.displayNum2}`;
+        const maxPts = task.maxPoints ?? (isMc || task.type === 'freetext' ? 2 : 1);
+
+        if (!r) {
+          return {
+            nr: idx + 1,
+            type: task.type || 'math',
+            question: questionText,
+            userAnswer: '',
+            correctAnswer: correctAnsReadable,
+            points: 0,
+            maxPoints: maxPts,
+            isCorrect: false,
+            notAttempted: true,
+            pendingReview: false,
+            comment: ''
+          };
+        }
+
         return {
           nr: idx + 1,
-          type: r.task.type || 'math',
-          question: (isMc || r.task.type === 'input' || r.task.type === 'freetext')
-            ? r.task.question
-            : `${r.task.displayNum1} ${r.task.displayOp} ${r.task.displayNum2}`,
+          type: task.type || 'math',
+          question: questionText,
           userAnswer: userAnsReadable,
           correctAnswer: correctAnsReadable,
           points: r.points ?? (r.isCorrect ? 1 : 0),
-          maxPoints: r.maxPoints ?? (isMc || r.task.type === 'freetext' ? 2 : 1),
+          maxPoints: r.maxPoints ?? maxPts,
           isCorrect: !!r.isCorrect,
-          pendingReview: r.task.type === 'freetext',
+          pendingReview: task.type === 'freetext',
           comment: ''
         };
       });
 
-      testPayloadToSubmit = {
-        test_token: testTokenParam,
-        code: testCode,
-        correct: correct,
-        total: total,
-        duration_ms: totalDurationMs,
-        mistakes: mistakes,
-        details: details,
-        device_id: getDeviceId(),
-        tab_switches: testTabSwitches
+      return {
+        hasMixed,
+        hasPending,
+        correct,
+        total,
+        payload: {
+          test_token: testTokenParam,
+          code: testCode,
+          correct: correct,
+          total: total,
+          duration_ms: totalDurationMs,
+          mistakes: mistakes,
+          details: details,
+          device_id: getDeviceId(),
+          tab_switches: testTabSwitches
+        }
       };
+    }
+
+    let isProgressSending = false;
+    async function sendTestProgress() {
+      if (!isTestRunning || isProgressSending || !apiUrlParam || !testTokenParam || !testCode) return;
+      isProgressSending = true;
+      try {
+        const built = buildTestPayload();
+        const res = await fetch(`${apiUrlParam}?action=save_progress`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(built.payload)
+        });
+        const data = await res.json();
+        if (isTestRunning && data && data.active === false) {
+          clearInterval(testTimerInterval);
+          finishTestMode(true);
+        }
+      } catch (e) { } finally {
+        isProgressSending = false;
+      }
+    }
+
+    async function finishTestMode(closedByTeacher = false) {
+      if (isTestRunning && currentTaskIndex < currentRoundTasks.length && currentRoundResults.length === currentTaskIndex) {
+        const pendingTask = currentRoundTasks[currentTaskIndex];
+        const evaluated = evaluateCurrentTaskAnswer(pendingTask, false);
+        if (evaluated) {
+          currentRoundResults.push({
+            task: pendingTask,
+            userAnswer: evaluated.userAnswerDisplay,
+            isCorrect: evaluated.isCorrect,
+            pendingReview: pendingTask.type === 'freetext',
+            points: evaluated.points,
+            maxPoints: evaluated.maxPoints,
+            durationMs: Math.round(performance.now() - taskStartTime)
+          });
+          currentTaskIndex++;
+        }
+      }
+      isTestRunning = false;
+      updateClassroomBanner();
+      clearTestState();
+      const built = buildTestPayload();
+      const { hasMixed, hasPending, correct, total, payload } = built;
+      testPayloadToSubmit = payload;
 
       const doneHeading = screenTestDone.querySelector('h2');
       if (doneHeading) {
-        doneHeading.textContent = (currentRoundResults.length >= currentRoundTasks.length) ? 'Test abgeschlossen! 🎉' : 'Zeit abgelaufen!';
+        doneHeading.textContent = closedByTeacher
+          ? 'Test vom Lehrer beendet!'
+          : ((currentRoundResults.length >= currentRoundTasks.length) ? 'Test abgeschlossen! 🎉' : 'Zeit abgelaufen!');
       }
       document.getElementById('test-done-score').textContent = hasMixed
         ? `${formatPoints(correct)} von ${total} Punkten` + (hasPending ? ' (vorläufig)' : '')
