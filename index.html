@@ -837,6 +837,44 @@
               style="width: 100%; padding: 12px 14px; font-size: 1.1rem; border: 3px solid #3b82f6; border-radius: 14px; outline: none; resize: vertical; font-family: inherit;"></textarea>
           </div>
         </div>
+
+        <div style="margin-top: 14px; border-top: 1px dashed #cbd5e1; padding-top: 10px; text-align: left;">
+          <button type="button" id="btn-toggle-scratchpad"
+            style="background: #f1f5f9; color: #334155; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 6px 12px; font-size: 0.9rem; font-weight: 700; cursor: pointer;">
+            📝 Notiz / Schmierblatt
+          </button>
+          <div id="scratchpad-wrap" style="display: none; margin-top: 10px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+              <div style="display: flex; gap: 6px;">
+                <button type="button" id="btn-scratch-mode-text"
+                  style="padding: 5px 10px; border-radius: 8px; border: 1.5px solid #3b82f6; background: #3b82f6; color: #fff; font-size: 0.85rem; font-weight: 700; cursor: pointer;">
+                  ⌨️ Text
+                </button>
+                <button type="button" id="btn-scratch-mode-draw"
+                  style="padding: 5px 10px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff; color: #334155; font-size: 0.85rem; font-weight: 700; cursor: pointer;">
+                  ✏️ Stift
+                </button>
+              </div>
+              <div id="scratch-draw-tools" style="display: none; gap: 6px; align-items: center; flex-wrap: wrap;">
+                <label style="display: inline-flex; align-items: center; gap: 4px; font-size: 0.82rem; color: #475569; cursor: pointer; margin: 0 4px 0 0;">
+                  <input type="checkbox" id="chk-pen-only" style="width: auto; margin: 0;"> Nur Stift
+                </label>
+                <button type="button" id="btn-scratch-undo"
+                  style="padding: 4px 9px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 0.82rem; font-weight: 600; cursor: pointer;">
+                  ↩️ Rückgängig
+                </button>
+                <button type="button" id="btn-scratch-clear"
+                  style="padding: 4px 9px; border-radius: 8px; border: 1px solid #fca5a5; background: #fef2f2; color: #b91c1c; font-size: 0.82rem; font-weight: 600; cursor: pointer;">
+                  🧹 Löschen
+                </button>
+              </div>
+            </div>
+            <textarea id="scratch-text" rows="3" placeholder="Notizen, Zwischenschritte oder Nebenrechnung..."
+              style="width: 100%; padding: 8px 10px; font-size: 0.98rem; border: 1.5px solid #cbd5e1; border-radius: 8px; outline: none; resize: vertical; font-family: inherit; box-sizing: border-box;"></textarea>
+            <svg id="scratch-svg" viewBox="0 0 600 220"
+              style="display: none; width: 100%; aspect-ratio: 600 / 220; height: auto; max-height: 240px; background: #fff; border: 1.5px solid #cbd5e1; border-radius: 8px; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none;"></svg>
+          </div>
+        </div>
       </div>
 
       <div class="action-group">
@@ -1403,6 +1441,166 @@
     }
 
     let currentMcSelection = new Set();
+    let scratchPaths = [];
+    let scratchMode = 'text';
+    let activeStrokePts = null;
+
+    function updateScratchBadge() {
+      const btn = document.getElementById('btn-toggle-scratchpad');
+      if (!btn) return;
+      const txt = document.getElementById('scratch-text').value.trim();
+      const hasContent = txt !== '' || scratchPaths.length > 0;
+      btn.textContent = hasContent ? '📝 Notiz / Schmierblatt ●' : '📝 Notiz / Schmierblatt';
+    }
+
+    function setScratchMode(mode) {
+      scratchMode = mode;
+      const btnText = document.getElementById('btn-scratch-mode-text');
+      const btnDraw = document.getElementById('btn-scratch-mode-draw');
+      const textEl = document.getElementById('scratch-text');
+      const svgEl = document.getElementById('scratch-svg');
+      const toolsEl = document.getElementById('scratch-draw-tools');
+      if (mode === 'draw') {
+        btnDraw.style.background = '#3b82f6';
+        btnDraw.style.color = '#fff';
+        btnDraw.style.borderColor = '#3b82f6';
+        btnText.style.background = '#fff';
+        btnText.style.color = '#334155';
+        btnText.style.borderColor = '#cbd5e1';
+        textEl.style.display = 'none';
+        svgEl.style.display = 'block';
+        toolsEl.style.display = 'flex';
+      } else {
+        btnText.style.background = '#3b82f6';
+        btnText.style.color = '#fff';
+        btnText.style.borderColor = '#3b82f6';
+        btnDraw.style.background = '#fff';
+        btnDraw.style.color = '#334155';
+        btnDraw.style.borderColor = '#cbd5e1';
+        svgEl.style.display = 'none';
+        toolsEl.style.display = 'none';
+        textEl.style.display = 'block';
+      }
+    }
+
+    function renderScratchSvg() {
+      const svgEl = document.getElementById('scratch-svg');
+      if (!svgEl) return;
+      svgEl.innerHTML = scratchPaths.map(d =>
+        `<path d="${d}" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`
+      ).join('');
+      updateScratchBadge();
+    }
+
+    function loadScratchpadForTask(task) {
+      const textEl = document.getElementById('scratch-text');
+      const wrapEl = document.getElementById('scratchpad-wrap');
+      textEl.value = task.savedNoteText || '';
+      scratchPaths = Array.isArray(task.savedNotePaths) ? [...task.savedNotePaths] : [];
+      activeStrokePts = null;
+      renderScratchSvg();
+      const hasNotes = textEl.value.trim() !== '' || scratchPaths.length > 0;
+      wrapEl.style.display = hasNotes ? 'block' : 'none';
+      if (scratchPaths.length > 0 && textEl.value.trim() === '') {
+        setScratchMode('draw');
+      } else {
+        setScratchMode(scratchMode);
+      }
+      updateScratchBadge();
+    }
+
+    function getScratchpadData() {
+      return {
+        noteText: document.getElementById('scratch-text').value.trim(),
+        notePaths: [...scratchPaths]
+      };
+    }
+
+    (function initScratchpad() {
+      const toggleBtn = document.getElementById('btn-toggle-scratchpad');
+      const wrapEl = document.getElementById('scratchpad-wrap');
+      const textEl = document.getElementById('scratch-text');
+      const svgEl = document.getElementById('scratch-svg');
+      if (!toggleBtn || !svgEl) return;
+
+      toggleBtn.addEventListener('click', () => {
+        const isHidden = wrapEl.style.display === 'none';
+        wrapEl.style.display = isHidden ? 'block' : 'none';
+        if (isHidden && scratchMode === 'text') textEl.focus();
+      });
+      document.getElementById('btn-scratch-mode-text').addEventListener('click', () => {
+        setScratchMode('text');
+        textEl.focus();
+      });
+      document.getElementById('btn-scratch-mode-draw').addEventListener('click', () => {
+        setScratchMode('draw');
+      });
+      textEl.addEventListener('input', updateScratchBadge);
+      document.getElementById('btn-scratch-undo').addEventListener('click', () => {
+        if (scratchPaths.length > 0) {
+          scratchPaths.pop();
+          renderScratchSvg();
+        }
+      });
+      document.getElementById('btn-scratch-clear').addEventListener('click', () => {
+        scratchPaths = [];
+        renderScratchSvg();
+      });
+
+      function toSvgPoint(e) {
+        const ctm = svgEl.getScreenCTM();
+        if (ctm) {
+          const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+          return [Math.round(pt.x * 10) / 10, Math.round(pt.y * 10) / 10];
+        }
+        const rect = svgEl.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 600;
+        const y = ((e.clientY - rect.top) / rect.height) * 220;
+        return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+      }
+
+      svgEl.addEventListener('pointerdown', (e) => {
+        if (document.getElementById('chk-pen-only').checked && e.pointerType !== 'pen') return;
+        e.preventDefault();
+        try { svgEl.setPointerCapture(e.pointerId); } catch (err) { }
+        const pt = toSvgPoint(e);
+        activeStrokePts = [pt];
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', '#1e293b');
+        path.setAttribute('stroke-width', '2.5');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+        path.setAttribute('d', `M ${pt[0]} ${pt[1]} L ${pt[0]} ${pt[1]}`);
+        svgEl.appendChild(path);
+      });
+
+      svgEl.addEventListener('pointermove', (e) => {
+        if (!activeStrokePts) return;
+        e.preventDefault();
+        const pt = toSvgPoint(e);
+        const last = activeStrokePts[activeStrokePts.length - 1];
+        if (Math.hypot(pt[0] - last[0], pt[1] - last[1]) < 1.5) return;
+        activeStrokePts.push(pt);
+        const livePath = svgEl.lastElementChild;
+        if (livePath) {
+          livePath.setAttribute('d', 'M ' + activeStrokePts.map(p => `${p[0]} ${p[1]}`).join(' L '));
+        }
+      });
+
+      function finishStroke(e) {
+        if (!activeStrokePts) return;
+        const d = activeStrokePts.length === 1
+          ? `M ${activeStrokePts[0][0]} ${activeStrokePts[0][1]} L ${activeStrokePts[0][0] + 0.1} ${activeStrokePts[0][1]}`
+          : 'M ' + activeStrokePts.map(p => `${p[0]} ${p[1]}`).join(' L ');
+        scratchPaths.push(d);
+        activeStrokePts = null;
+        renderScratchSvg();
+        try { svgEl.releasePointerCapture(e.pointerId); } catch (err) { }
+      }
+      svgEl.addEventListener('pointerup', finishStroke);
+      svgEl.addEventListener('pointercancel', finishStroke);
+    })();
 
     function renderMath(el) {
       if (window.renderMathInElement && el) {
@@ -1481,6 +1679,7 @@
         userInputEl.value = '';
         userInputEl.focus();
       }
+      loadScratchpadForTask(task);
     }
 
     // Show current task and start timer
@@ -1563,6 +1762,7 @@
       }
 
       const durationMs = Math.round(performance.now() - taskStartTime);
+      const scratch = getScratchpadData();
 
       currentRoundResults.push({
         task: currentTask,
@@ -1570,6 +1770,8 @@
         isCorrect: isCorrect,
         points: points,
         maxPoints: maxPoints,
+        noteText: scratch.noteText,
+        notePaths: scratch.notePaths,
         durationMs: durationMs,
         durationSec: (durationMs / 1000).toFixed(1)
       });
@@ -1939,6 +2141,9 @@
         } else if (cur.type === 'freetext') {
           cur.savedFreetext = document.getElementById('mc-freetext-input').value;
         }
+        const scratch = getScratchpadData();
+        cur.savedNoteText = scratch.noteText;
+        cur.savedNotePaths = scratch.notePaths;
         const deferred = currentRoundTasks.splice(currentTaskIndex, 1)[0];
         currentRoundTasks.push(deferred);
         if (isTestMode) {
@@ -2404,6 +2609,7 @@
       if (!evaluated) return;
 
       const durationMs = Math.round(performance.now() - taskStartTime);
+      const scratch = getScratchpadData();
 
       currentRoundResults.push({
         task: currentTask,
@@ -2412,6 +2618,8 @@
         pendingReview: currentTask.type === 'freetext',
         points: evaluated.points,
         maxPoints: evaluated.maxPoints,
+        noteText: scratch.noteText,
+        notePaths: scratch.notePaths,
         durationMs: durationMs
       });
 
@@ -2473,6 +2681,9 @@
         const maxPts = task.maxPoints ?? (isMc || task.type === 'freetext' ? 2 : 1);
 
         if (!r) {
+          const openScratch = (idx === currentTaskIndex && isTestRunning)
+            ? getScratchpadData()
+            : { noteText: task.savedNoteText || '', notePaths: task.savedNotePaths || [] };
           return {
             nr: idx + 1,
             type: task.type || 'math',
@@ -2484,6 +2695,8 @@
             isCorrect: false,
             notAttempted: true,
             pendingReview: false,
+            noteText: openScratch.noteText,
+            notePaths: openScratch.notePaths,
             comment: ''
           };
         }
@@ -2498,6 +2711,8 @@
           maxPoints: r.maxPoints ?? maxPts,
           isCorrect: !!r.isCorrect,
           pendingReview: task.type === 'freetext',
+          noteText: r.noteText || '',
+          notePaths: Array.isArray(r.notePaths) ? r.notePaths : [],
           comment: ''
         };
       });
@@ -2547,6 +2762,7 @@
         const pendingTask = currentRoundTasks[currentTaskIndex];
         const evaluated = evaluateCurrentTaskAnswer(pendingTask, false);
         if (evaluated) {
+          const scratch = getScratchpadData();
           currentRoundResults.push({
             task: pendingTask,
             userAnswer: evaluated.userAnswerDisplay,
@@ -2554,6 +2770,8 @@
             pendingReview: pendingTask.type === 'freetext',
             points: evaluated.points,
             maxPoints: evaluated.maxPoints,
+            noteText: scratch.noteText,
+            notePaths: scratch.notePaths,
             durationMs: Math.round(performance.now() - taskStartTime)
           });
           currentTaskIndex++;
