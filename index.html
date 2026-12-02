@@ -2263,6 +2263,7 @@
     let isTestMode = false;
     let isTestRunning = false;
     let testCode = '';
+    let testModuleTitle = '';
     let testDurationSec = 180;
     let testRemainingSec = 180;
     let testTimerInterval = null;
@@ -2280,6 +2281,7 @@
         localStorage.setItem(testStorageKey, JSON.stringify({
           code: testCode,
           moduleId: selectedModuleId,
+          moduleTitle: testModuleTitle,
           durationSec: testDurationSec,
           tasks: currentRoundTasks,
           taskIndex: currentTaskIndex,
@@ -2383,6 +2385,7 @@
           if (saved && saved.code && Array.isArray(saved.tasks)) {
             testCode = saved.code;
             selectedModuleId = saved.moduleId;
+            testModuleTitle = saved.moduleTitle || '';
             testDurationSec = saved.durationSec;
             currentRoundTasks = saved.tasks;
             currentTaskIndex = saved.taskIndex || 0;
@@ -2395,7 +2398,7 @@
 
             document.getElementById('round-meta-span').style.display = 'none';
             testTimerBadge.style.display = 'inline-block';
-            gameModuleBadge.textContent = MODULES[selectedModuleId]?.badge || selectedModuleId;
+            gameModuleBadge.textContent = testModuleTitle || MODULES[selectedModuleId]?.badge || selectedModuleId;
 
             if (testRemainingSec <= 0 || currentTaskIndex >= currentRoundTasks.length) {
               finishTestMode();
@@ -2447,6 +2450,7 @@
         testCode = code;
         testCodeInput.value = '';
         selectedModuleId = data.module_id;
+        testModuleTitle = data.module_title || '';
         testDurationSec = data.duration_sec || 180;
         testRemainingSec = testDurationSec;
 
@@ -2454,7 +2458,7 @@
         document.getElementById('round-meta-span').style.display = 'none';
         document.getElementById('task-meta-span').textContent = 'Gelöst: 0';
         testTimerBadge.style.display = 'inline-block';
-        gameModuleBadge.textContent = MODULES[selectedModuleId]?.badge || selectedModuleId;
+        gameModuleBadge.textContent = testModuleTitle || MODULES[selectedModuleId]?.badge || selectedModuleId;
 
         currentRoundResults = [];
         if (Array.isArray(data.tasks) && data.tasks.length > 0) {
