@@ -2690,6 +2690,7 @@
             : { noteText: task.savedNoteText || '', notePaths: task.savedNotePaths || [] };
           return {
             nr: idx + 1,
+            id: task.id || '',
             type: task.type || 'math',
             question: questionText,
             userAnswer: '',
@@ -2707,6 +2708,7 @@
 
         return {
           nr: idx + 1,
+          id: task.id || '',
           type: task.type || 'math',
           question: questionText,
           userAnswer: userAnsReadable,
