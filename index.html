@@ -2264,6 +2264,7 @@
     let isTestRunning = false;
     let testCode = '';
     let testModuleTitle = '';
+    let testHideScore = false;
     let testDurationSec = 180;
     let testRemainingSec = 180;
     let testTimerInterval = null;
@@ -2282,6 +2283,7 @@
           code: testCode,
           moduleId: selectedModuleId,
           moduleTitle: testModuleTitle,
+          hideScore: testHideScore,
           durationSec: testDurationSec,
           tasks: currentRoundTasks,
           taskIndex: currentTaskIndex,
@@ -2386,6 +2388,7 @@
             testCode = saved.code;
             selectedModuleId = saved.moduleId;
             testModuleTitle = saved.moduleTitle || '';
+            testHideScore = !!saved.hideScore;
             testDurationSec = saved.durationSec;
             currentRoundTasks = saved.tasks;
             currentTaskIndex = saved.taskIndex || 0;
@@ -2451,6 +2454,7 @@
         testCodeInput.value = '';
         selectedModuleId = data.module_id;
         testModuleTitle = data.module_title || '';
+        testHideScore = !!data.hide_score;
         testDurationSec = data.duration_sec || 180;
         testRemainingSec = testDurationSec;
 
@@ -2796,9 +2800,11 @@
           ? 'Test vom Lehrer beendet!'
           : ((currentRoundResults.length >= currentRoundTasks.length) ? 'Test abgeschlossen! 🎉' : 'Zeit abgelaufen!');
       }
-      document.getElementById('test-done-score').textContent = hasMixed
-        ? `${formatPoints(correct)} von ${total} Punkten` + (hasPending ? ' (vorläufig)' : '')
-        : `${correct} von ${total} richtig`;
+      document.getElementById('test-done-score').textContent = testHideScore
+        ? 'Deine Antworten wurden gespeichert. Die Auswertung erfolgt durch deine Lehrkraft.'
+        : (hasMixed
+          ? `${formatPoints(correct)} von ${total} Punkten` + (hasPending ? ' (vorläufig)' : '')
+          : `${correct} von ${total} richtig`);
       [screenModules, screenGame, screenSummary, screenStats, screenTestLogin].forEach(s => s.classList.remove('active'));
       screenTestDone.classList.add('active');
 
@@ -2822,7 +2828,7 @@
         if (data.ok) {
           statusEl.textContent = '✅ Ergebnis erfolgreich abgegeben!';
           statusEl.style.color = '#15803d';
-          document.getElementById('btn-show-test-review').style.display = 'inline-flex';
+          document.getElementById('btn-show-test-review').style.display = testHideScore ? 'none' : 'inline-flex';
         } else {
           throw new Error(data.error || 'Fehler beim Speichern');
         }
