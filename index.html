@@ -1798,21 +1798,30 @@
       }
     }
 
-    function computeScratchViewBox(paths) {
-      let minX = 0, minY = 0, maxX = 600, maxY = 220;
+    function computeScratchViewBox(paths, tight = false) {
+      let minX = tight ? Infinity : 0;
+      let minY = tight ? Infinity : 0;
+      let maxX = tight ? -Infinity : 600;
+      let maxY = tight ? -Infinity : 220;
+      const pad = tight ? 4 : 8;
       paths.forEach(d => {
         const nums = String(d).match(/-?\d+(?:\.\d+)?/g);
         if (!nums) return;
         for (let i = 0; i + 1 < nums.length; i += 2) {
           const x = parseFloat(nums[i]);
           const y = parseFloat(nums[i + 1]);
-          if (x - 8 < minX) minX = x - 8;
-          if (y - 8 < minY) minY = y - 8;
-          if (x + 8 > maxX) maxX = x + 8;
-          if (y + 8 > maxY) maxY = y + 8;
+          if (x - pad < minX) minX = x - pad;
+          if (y - pad < minY) minY = y - pad;
+          if (x + pad > maxX) maxX = x + pad;
+          if (y + pad > maxY) maxY = y + pad;
         }
       });
-      return `${Math.round(minX * 10) / 10} ${Math.round(minY * 10) / 10} ${Math.round((maxX - minX) * 10) / 10} ${Math.round((maxY - minY) * 10) / 10}`;
+      if (!isFinite(minX) || !isFinite(minY) || !isFinite(maxX) || !isFinite(maxY)) {
+        return '0 0 600 220';
+      }
+      const w = tight ? Math.max(12, maxX - minX) : (maxX - minX);
+      const h = tight ? Math.max(12, maxY - minY) : (maxY - minY);
+      return `${Math.round(minX * 10) / 10} ${Math.round(minY * 10) / 10} ${Math.round(w * 10) / 10} ${Math.round(h * 10) / 10}`;
     }
 
     function renderScratchSvg() {
@@ -2167,7 +2176,7 @@
         mcContainer.style.display = 'block';
         deferBtn.style.display = (currentTaskIndex < currentRoundTasks.length - 1) ? 'inline-flex' : 'none';
         const taskMaxPts = task.maxPoints ?? (task.type === 'mc' || task.type === 'freetext' ? 2 : 1);
-        document.getElementById('mc-question-text').innerHTML = `<span style="color:#3b82f6;">${task.displayNum1}: (${formatPoints(taskMaxPts)} P.)</span> ${formatTaskSubpartsHtml(task.question)}`;
+        document.getElementById('mc-question-text').innerHTML = `<span style="color:#3b82f6; font-weight:700;">${task.displayNum1}: (${formatPoints(taskMaxPts)} P.)</span> ${formatTaskSubpartsHtml(task.question)}`;
 
         if (task.type === 'mc') {
           mcGrid.style.display = 'grid';
@@ -2960,7 +2969,11 @@
     window.addEventListener('orientationchange', () => {
       if (isTestMode && isTestRunning) setTimeout(updateClassroomBanner, 150);
     });
+    const isMobileOrTablet = /iPad|iPhone|iPod|Android/i.test(navigator.userAgent)
+      || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     window.addEventListener('blur', () => {
+      // Auf Tablets/Smartphones löst das Ein-/Ausblenden bzw. Minimieren der Bildschirmtastatur window.blur aus
+      if (isMobileOrTablet) return;
       if (!isTestMode || !isTestRunning || isPageUnloading) return;
       clearTimeout(blurGraceTimer);
       blurGraceTimer = setTimeout(() => {
@@ -3142,7 +3155,7 @@
             noteHtml += `<div style="color:#475569;"><strong>Notiz:</strong> ${escHtml(noteTxt).replace(/\n/g, '<br>')}</div>`;
           }
           if (notePaths.length > 0) {
-            const vb = computeScratchViewBox(notePaths);
+            const vb = computeScratchViewBox(notePaths, true);
             const pathsMarkup = notePaths.map(p => `<path d="${escHtml(p)}" fill="none" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`).join('');
             noteHtml += `<svg viewBox="${escHtml(vb)}" style="width:auto; max-width:155px; max-height:75px; height:auto; border:1px solid #cbd5e1; border-radius:4px; background:#fff; display:block; margin-top:2px;">${pathsMarkup}</svg>`;
           }
