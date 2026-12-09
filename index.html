@@ -4,6 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="mobile-web-app-capable" content="yes">
   <title>Mathe-Held: Rechen-Trainer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -208,10 +211,29 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
-      font-size: 1.15rem;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 1.05rem;
       font-weight: 700;
       color: #475569;
+    }
+
+    body.game-active header {
+      display: none !important;
+    }
+
+    body.game-active .container {
+      padding: 12px 16px;
+    }
+
+    body.game-active .task-card {
+      padding: 16px 16px;
+      margin-bottom: 10px;
+    }
+
+    body.game-active .progress-bar-container {
+      margin-bottom: 12px;
     }
 
     .badge {
@@ -877,7 +899,7 @@
 
 <body>
   <div id="classroom-banner"
-    style="display:none; position:fixed; top:0; left:0; right:0; height:42px; background:#22c55e; color:#fff; font-weight:800; font-size:1.05rem; letter-spacing:1px; align-items:center; justify-content:center; z-index:9999; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
+    style="display:none; position:fixed; top:0; left:0; right:0; height:28px; background:#22c55e; color:#fff; font-weight:800; font-size:0.88rem; letter-spacing:1px; align-items:center; justify-content:center; z-index:9999; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
     🟢 TEST AKTIV
   </div>
 
@@ -1025,11 +1047,20 @@
     <!-- SCREEN 2: GAME SCREEN -->
     <div id="screen-game" class="screen">
       <div class="meta-bar">
-        <span id="game-module-badge" class="badge-module">Bis 20</span>
-        <span id="round-meta-span">Runde <span id="current-round-num" class="badge">1</span></span>
-        <span id="task-meta-span">Aufgabe <span id="task-num-display" style="color: #3b82f6;">1</span> / 10</span>
-        <span id="test-timer-badge" class="badge"
-          style="display: none; background: #fee2e2; color: #b91c1c; border-color: #fecaca;">⏱ 03:00</span>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span id="game-module-badge" class="badge-module">Bis 20</span>
+          <span id="round-meta-span">Runde <span id="current-round-num" class="badge">1</span></span>
+          <span id="task-meta-span">Aufgabe <span id="task-num-display" style="color: #3b82f6;">1</span> / 10</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+          <span id="test-timer-badge" class="badge"
+            style="display: none; background: #fee2e2; color: #b91c1c; border-color: #fecaca;">⏱ 03:00</span>
+          <button class="btn btn-secondary" id="btn-defer-task"
+            style="display: none; padding: 6px 12px; font-size: 0.9rem; box-shadow: 0 3px 0 #cbd5e1;">Später lösen
+            ⏭️</button>
+          <button class="btn btn-green" id="btn-submit-answer"
+            style="padding: 6px 16px; font-size: 0.96rem; box-shadow: 0 3px 0 #15803d;">Weiter ➔</button>
+        </div>
       </div>
 
       <div class="progress-bar-container">
@@ -1042,7 +1073,8 @@
           <span class="op" id="op-sign">+</span>
           <span class="num" id="op-num2">5</span>
           <span class="op">=</span>
-          <input type="text" id="user-input" class="answer-input" autocomplete="off" autofocus inputmode="numeric">
+          <input type="text" id="user-input" class="answer-input" autocomplete="off" autofocus inputmode="numeric"
+            enterkeyhint="next">
         </div>
         <div id="mc-container" style="display: none;">
           <div class="mc-question" id="mc-question-text"></div>
@@ -1050,7 +1082,7 @@
           <div id="mc-input-wrap"
             style="display: none; align-items: center; justify-content: center; gap: 12px; margin-top: 10px;">
             <input type="text" id="mc-text-input" class="answer-input" style="width: 180px;" autocomplete="off"
-              inputmode="numeric" placeholder="?">
+              inputmode="numeric" enterkeyhint="next" placeholder="?">
             <span id="mc-input-unit" style="font-size: 1.5rem; font-weight: 700; color: #475569;"></span>
           </div>
           <div id="mc-freetext-wrap" style="display: none; margin-top: 10px;">
@@ -1113,12 +1145,9 @@
         </div>
       </div>
 
-      <div class="action-group">
-        <button class="btn btn-green" id="btn-submit-answer">Weiter (Enter) ➔</button>
-        <button class="btn btn-secondary" id="btn-defer-task" style="display: none;">Später lösen ⏭️</button>
+      <div class="action-group" style="margin-top: 8px;">
         <button class="btn btn-secondary" id="btn-abort-round" style="display: none;">Runde abbrechen ✖️</button>
       </div>
-      <p class="keypad-hint">Tippe das Ergebnis ein und drücke <strong>Enter</strong> für die nächste Aufgabe.</p>
     </div>
 
     <!-- SCREEN 3: ROUND SUMMARY SCREEN (2 COLUMNS WITHOUT SCROLLING) -->
@@ -1402,6 +1431,7 @@
     // Navigation Helper
     function showScreen(screenId) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.body.classList.toggle('game-active', screenId === 'screen-game');
       const target = document.getElementById(screenId);
       if (target) {
         target.classList.add('active');
@@ -1990,7 +2020,7 @@
           ovTimer.style.display = (isTestMode && isTestRunning) ? 'inline-block' : 'none';
           ovTimer.textContent = testTimerBadge.textContent;
         }
-        overlayEl.style.paddingTop = (isTestMode && isTestRunning) ? '54px' : '12px';
+        overlayEl.style.paddingTop = (isTestMode && isTestRunning) ? '34px' : '12px';
         renderScratchSvg();
         overlayEl.style.display = 'flex';
       }
@@ -2125,9 +2155,9 @@
     })();
 
     const pendingMathEls = new Set();
-    function formatTaskSubpartsHtml(str) {
+    function formatTaskSubpartsHtml(str, labelColor = '#3b82f6') {
       return String(str || '')
-        .replace(/\s*([a-d]\))(?=\s+[A-ZÄÖÜ$0-9])/g, '<br><strong style="color:#3b82f6;">$1</strong>')
+        .replace(/\s*([a-d]\))(?=\s+[A-ZÄÖÜ$0-9])/g, `<br><strong style="color:${labelColor};">$1</strong>`)
         .replace(/^<br>/, '')
         .replace(/\n/g, '<br>');
     }
@@ -2825,6 +2855,7 @@
     let testCode = '';
     let testModuleTitle = '';
     let testHideScore = false;
+    let testHasPending = false;
     let testDurationSec = 180;
     let testRemainingSec = 180;
     let testTimerInterval = null;
@@ -2931,7 +2962,7 @@
         return;
       }
       banner.style.display = 'flex';
-      document.body.style.paddingTop = '54px';
+      document.body.style.paddingTop = '34px';
       if (isSplitViewActive) {
         banner.style.background = '#ef4444';
         banner.textContent = testTabSwitches > 0
@@ -3130,8 +3161,13 @@
 
       let dateStr = '';
       if (data.created_at) {
-        const m = String(data.created_at).match(/^(\d{4})-(\d{2})-(\d{2})/);
-        dateStr = m ? `${m[3]}.${m[2]}.${m[1]}` : escHtml(data.created_at);
+        const dt = new Date(String(data.created_at).replace(' ', 'T') + 'Z');
+        if (!isNaN(dt.getTime())) {
+          dateStr = dt.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        } else {
+          const m = String(data.created_at).match(/^(\d{4})-(\d{2})-(\d{2})/);
+          dateStr = m ? `${m[3]}.${m[2]}.${m[1]}` : escHtml(data.created_at);
+        }
       }
 
       const tasksHtml = details.map(d => {
@@ -3162,11 +3198,11 @@
           noteHtml += `</div>`;
         }
 
-        const qHtml = formatTaskSubpartsHtml(escHtml(d.question || ''));
+        const qHtml = formatTaskSubpartsHtml(escHtml(d.question || ''), 'inherit');
         if (isFreetext) {
           const ansBlock = isNotAttempted
             ? `<div style="color:#b91c1c;"><em>-- ohne Bearbeitung --</em></div>`
-            : `<div style="color:#1e293b;"><strong>Antwort:</strong> <em>${escHtml(d.userAnswer ?? '–').replace(/\n/g, '<br>')}</em></div>`;
+            : `<div style="color:#1e293b;"><strong style="color:#475569;">Antwort:</strong> <em>${escHtml(d.userAnswer ?? '–').replace(/\n/g, '<br>')}</em></div>`;
           const cmtBlock = dComment !== '' ? `<div style="margin-bottom:2px;">${escHtml(dComment).replace(/\n/g, '<br>')}</div>` : '';
           const sampleBlock = String(d.correctAnswer ?? '').trim() !== ''
             ? `<div style="color:#475569;"><strong>Musterlösung:</strong> ${escHtml(d.correctAnswer)}</div>` : '';
@@ -3190,7 +3226,11 @@
         if (isNotAttempted) {
           let rightItems = '';
           if (d.type === 'mc') {
-            rightItems = String(d.correctAnswer ?? '').split(' | ').filter(Boolean).map(c => `<div>○ <strong>${escHtml(c)}</strong></div>`).join('');
+            const corrArr = String(d.correctAnswer ?? '').split(' | ').filter(Boolean);
+            if (corrArr.length > 0) {
+              rightItems = `<div><strong>${corrArr.length > 1 ? 'korrekte Lösungen:' : 'korrekte Lösung:'}</strong></div>`
+                + corrArr.map(c => `<div>○ ${escHtml(c)}</div>`).join('');
+            }
           } else if (String(d.correctAnswer ?? '').trim() !== '') {
             rightItems = `<div><strong>Richtig:</strong> ${escHtml(d.correctAnswer)}</div>`;
           }
@@ -3542,7 +3582,7 @@
 
     function buildTestPayload() {
       const hasMixed = currentRoundTasks.some(t => t.type === 'mc' || t.type === 'input' || t.type === 'freetext');
-      const hasPending = currentRoundResults.some(r => r.task.type === 'freetext');
+      const hasPending = currentRoundTasks.some(t => t.type === 'freetext');
       const total = hasMixed
         ? currentRoundTasks.reduce((acc, t) => acc + (t.maxPoints ?? (t.type === 'mc' ? 2 : 1)), 0)
         : currentRoundTasks.length;
@@ -3705,10 +3745,11 @@
           ? 'Test vom Lehrer beendet!'
           : ((currentRoundResults.length >= currentRoundTasks.length) ? 'Test abgeschlossen! 🎉' : 'Zeit abgelaufen!');
       }
-      document.getElementById('test-done-score').textContent = testHideScore
+      testHasPending = hasPending;
+      document.getElementById('test-done-score').textContent = (testHideScore || hasPending)
         ? 'Deine Antworten wurden gespeichert. Die Auswertung erfolgt durch deine Lehrkraft.'
         : (hasMixed
-          ? `${formatPoints(correct)} von ${total} Punkten` + (hasPending ? ' (vorläufig)' : '')
+          ? `${formatPoints(correct)} von ${total} Punkten`
           : `${correct} von ${total} richtig`);
       [screenModules, screenGame, screenSummary, screenStats, screenTestLogin].forEach(s => s.classList.remove('active'));
       screenTestDone.classList.add('active');
@@ -3733,7 +3774,7 @@
         if (data.ok) {
           statusEl.textContent = '✅ Ergebnis erfolgreich abgegeben!';
           statusEl.style.color = '#15803d';
-          document.getElementById('btn-show-test-review').style.display = testHideScore ? 'none' : 'inline-flex';
+          document.getElementById('btn-show-test-review').style.display = (testHideScore || testHasPending) ? 'none' : 'inline-flex';
         } else {
           throw new Error(data.error || 'Fehler beim Speichern');
         }
@@ -3804,6 +3845,7 @@
         document.querySelector('header').style.display = isTight ? 'none' : '';
         document.querySelectorAll('.keypad-hint').forEach(el => el.style.display = isTight ? 'none' : '');
         document.body.style.padding = isTight ? '6px' : '';
+        if (isTestMode && isTestRunning) document.body.style.paddingTop = '34px';
         document.querySelector('.container').style.padding = isTight ? '10px 14px' : '';
         document.querySelectorAll('.task-card').forEach(el => {
           el.style.padding = isTight ? '12px 14px' : '';
@@ -3921,8 +3963,14 @@
           const rows = top5[mId].map((r, i) => {
             let dateStr = '';
             if (r.created_at) {
-              const m = String(r.created_at).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
-              dateStr = m ? `${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr` : String(r.created_at).replace(/</g, '&lt;');
+              const dt = new Date(String(r.created_at).replace(' ', 'T') + 'Z');
+              if (!isNaN(dt.getTime())) {
+                dateStr = dt.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })
+                  + ', ' + dt.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+              } else {
+                const m = String(r.created_at).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+                dateStr = m ? `${m[3]}.${m[2]}.${m[1]}, ${m[4]}:${m[5]} Uhr` : String(r.created_at).replace(/</g, '&lt;');
+              }
             }
             return `
             <tr>
