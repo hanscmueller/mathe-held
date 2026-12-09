@@ -219,7 +219,8 @@
       color: #475569;
     }
 
-    body.game-active header {
+    body.game-active header,
+    body.game-active .fullscreen-btn {
       display: none !important;
     }
 
@@ -866,6 +867,7 @@
       .fullscreen-btn,
       #classroom-banner,
       #scratch-overlay,
+      #math-keypad,
       .no-print {
         display: none !important;
       }
@@ -893,6 +895,172 @@
         column-count: 2 !important;
         font-size: 0.82rem !important;
       }
+    }
+
+    /* Kompakte Mathe-Tastatur am unteren Bildschirmrand (iPad/Tablet) */
+    #math-keypad {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 800;
+      background: #e2e8f0;
+      border-top: 1.5px solid #cbd5e1;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.12);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .mk-inner {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    .mk-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      grid-template-rows: repeat(2, 42px);
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .mk-key {
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 0 #94a3b8;
+      padding: 0;
+      touch-action: manipulation;
+    }
+
+    .mk-key:active {
+      background: #dbeafe;
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    .mk-key-fn {
+      background: #cbd5e1;
+      color: #1e293b;
+      border-color: #94a3b8;
+    }
+
+    .mk-key-fn:active {
+      background: #94a3b8;
+    }
+
+    .mk-key-zero {
+      grid-column: 6;
+      grid-row: 1 / span 2;
+    }
+
+    .mk-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mk-toggle-btn {
+      border: 1.5px solid #93c5fd;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mk-sys-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mk-sys-btn.active {
+      background: #dbeafe;
+      border-color: #3b82f6;
+      color: #1d4ed8;
+    }
+
+    .mk-key-combo {
+      position: relative;
+      background: #eef2ff;
+      border-color: #93c5fd;
+      color: #1e40af;
+      font-size: 0.88rem;
+      letter-spacing: -0.3px;
+    }
+
+    .mk-key-combo-hint {
+      position: absolute;
+      right: 4px;
+      bottom: 2px;
+      font-size: 0.62rem;
+      line-height: 1;
+      color: #2563eb;
+      font-weight: 800;
+      pointer-events: none;
+    }
+
+    #mk-combo-popup {
+      display: none;
+      position: fixed;
+      z-index: 950;
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 10px;
+      padding: 4px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+      gap: 4px;
+      flex-wrap: wrap;
+      max-width: min(94vw, 440px);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .mk-combo-opt {
+      min-width: 38px;
+      height: 40px;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+    }
+
+    .mk-combo-opt.active,
+    .mk-combo-opt:hover {
+      background: #3b82f6;
+      color: #ffffff;
+      border-color: #2563eb;
     }
   </style>
 </head>
@@ -1003,6 +1171,16 @@
         </div>
       </div>
 
+      <div style="margin-top: 14px; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.92rem; color: #475569; font-weight: 600;">
+        <span>⌨️ Tastatur für diese Sitzung:</span>
+        <select id="offline-keypad-pref"
+          style="padding: 6px 10px; border-radius: 10px; border: 2px solid #cbd5e1; font-size: 0.9rem; font-weight: 700; color: #1e293b; background: #fff;">
+          <option value="auto">Automatisch (Tablet: 2-Zeilen)</option>
+          <option value="keypad">2-Zeilen-Tastatur</option>
+          <option value="system">Systemtastatur</option>
+        </select>
+      </div>
+
       <div class="action-group">
         <button class="btn btn-green" id="btn-start-selected-module">Runde starten ▶</button>
         <button class="btn btn-secondary" id="btn-view-stats-menu">Sitzungs-Statistik 📊</button>
@@ -1021,6 +1199,7 @@
           maxlength="4" autocomplete="off" inputmode="numeric" placeholder="---">
         <p id="test-login-error" style="color: #dc2626; font-weight: 700; margin-top: 12px; min-height: 24px;"></p>
       </div>
+
       <div class="action-group">
         <button class="btn btn-green" id="btn-start-test">Test starten ▶</button>
       </div>
@@ -1038,6 +1217,7 @@
         <p id="test-review-hint" style="font-size: 0.98rem; color: #64748b; margin-top: 10px;"></p>
         <div class="review-grid-2col" id="test-review-grid" style="display: none;"></div>
       </div>
+
       <div class="action-group">
         <button class="btn btn-green" id="btn-retry-submit" style="display: none;">Erneut senden 🔄</button>
         <button class="btn" id="btn-show-test-review" style="display: none;">📊 Meine Auswertung anzeigen</button>
@@ -1056,7 +1236,7 @@
           <span id="test-timer-badge" class="badge"
             style="display: none; background: #fee2e2; color: #b91c1c; border-color: #fecaca;">⏱ 03:00</span>
           <button class="btn btn-secondary" id="btn-defer-task"
-            style="display: none; padding: 6px 12px; font-size: 0.9rem; box-shadow: 0 3px 0 #cbd5e1;">Später lösen
+            style="display: none; padding: 6px 12px; font-size: 0.9rem; box-shadow: 0 3px 0 #cbd5e1;">Überspringen
             ⏭️</button>
           <button class="btn btn-green" id="btn-submit-answer"
             style="padding: 6px 16px; font-size: 0.96rem; box-shadow: 0 3px 0 #15803d;">Weiter ➔</button>
@@ -1260,6 +1440,7 @@
       </h2>
       <div id="home-top5-content" style="text-align: left; max-height: 420px; overflow-y: auto; margin-bottom: 14px;">
       </div>
+
       <div class="action-group">
         <button class="btn" id="btn-back-from-top5">Zurück ➔</button>
       </div>
@@ -1432,6 +1613,9 @@
     function showScreen(screenId) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.body.classList.toggle('game-active', screenId === 'screen-game');
+      if (screenId !== 'screen-game' && typeof hideMathKeypad === 'function') {
+        hideMathKeypad();
+      }
       const target = document.getElementById(screenId);
       if (target) {
         target.classList.add('active');
@@ -1778,8 +1962,8 @@
       currentRoundNumEl.textContent = session.currentRoundNumber;
       gameModuleBadge.textContent = activeModule.badge;
       document.getElementById('btn-abort-round').style.display = isTestMode ? 'none' : 'inline-flex';
-      showTask();
       showScreen('screen-game');
+      showTask();
     }
 
     let currentMcSelection = new Set();
@@ -2200,6 +2384,10 @@
       const mcFreetextWrap = document.getElementById('mc-freetext-wrap');
       const mcFreetextInput = document.getElementById('mc-freetext-input');
       const deferBtn = document.getElementById('btn-defer-task');
+      const submitBtn = document.getElementById('btn-submit-answer');
+      if (submitBtn) {
+        submitBtn.textContent = (currentTaskIndex >= currentRoundTasks.length - 1) ? 'Abschließen ✓' : 'Weiter ➔';
+      }
 
       if (task.type === 'mc' || task.type === 'input' || task.type === 'freetext') {
         eqContainer.style.display = 'none';
@@ -2244,12 +2432,14 @@
           mcInputWrap.style.display = 'none';
           mcFreetextWrap.style.display = 'block';
           mcFreetextInput.value = task.savedFreetext || '';
-          setTimeout(() => mcFreetextInput.focus(), 30);
+          if (!isTouchDeviceForKeypad) {
+            setTimeout(() => mcFreetextInput.focus(), 30);
+          }
         }
         renderMath(mcContainer);
       } else {
         mcContainer.style.display = 'none';
-        deferBtn.style.display = 'none';
+        deferBtn.style.display = (isTestMode && currentTaskIndex < currentRoundTasks.length - 1) ? 'inline-flex' : 'none';
         eqContainer.style.display = 'flex';
         opNum1El.textContent = task.displayNum1;
         opSignEl.textContent = task.displayOp;
@@ -2258,6 +2448,9 @@
         userInputEl.focus();
       }
       loadScratchpadForTask(task);
+      if (typeof updateMathKeypadForTask === 'function') {
+        updateMathKeypadForTask(task);
+      }
     }
 
     // Show current task and start timer
@@ -3024,6 +3217,10 @@
     const testCodeInput = document.getElementById('test-code-input');
     const testLoginError = document.getElementById('test-login-error');
     const testTimerBadge = document.getElementById('test-timer-badge');
+    const isTouchDeviceForKeypad = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+    let mathKeypadOpen = isTouchDeviceForKeypad;
+    let useSystemKeyboard = false;
+    let activeMathInput = null;
 
     function getDeviceId() {
       try {
@@ -3098,6 +3295,9 @@
       if (!restored) {
         [screenModules, screenGame, screenSummary, screenStats, screenTestDone].forEach(s => s.classList.remove('active'));
         screenTestLogin.classList.add('active');
+        if (typeof updateMathKeypadForLogin === 'function') {
+          updateMathKeypadForLogin();
+        }
         setTimeout(() => testCodeInput.focus(), 100);
       }
     }
@@ -3171,7 +3371,7 @@
       }
 
       const tasksHtml = details.map(d => {
-        const dPts = fmtNum(d.points ?? 0);
+        const dPts = fmtNum((parseFloat(d.points ?? 0) || 0) + (parseFloat(d.bonus ?? 0) || 0));
         const dMax = fmtNum(d.maxPoints ?? 1);
         const ok = !!d.isCorrect;
         const isFreetext = d.type === 'freetext';
@@ -3380,6 +3580,12 @@
         testCodeInput.value = '';
         selectedModuleId = data.module_id;
         testModuleTitle = data.module_title || '';
+        if (Array.isArray(data.keypad_symbols) && data.keypad_symbols.length > 0 && typeof setLetterComboSymbols === 'function') {
+          setLetterComboSymbols(data.keypad_symbols);
+        }
+        if (Array.isArray(data.keypad_math_symbols) && data.keypad_math_symbols.length > 0 && typeof setMathComboSymbols === 'function') {
+          setMathComboSymbols(data.keypad_math_symbols);
+        }
         testHideScore = !!data.hide_score;
         testDurationSec = data.duration_sec || 180;
         testRemainingSec = testDurationSec;
@@ -3997,8 +4203,514 @@
       showScreen('screen-modules');
     });
 
+    // =========================================================================
+    // KOMPAKTE MATHE-TASTATUR (BETTERMARKS-STIL FÜR IPAD/TABLET)
+    // =========================================================================
+
+    function applyMathKeypadLayout() {
+      const kp = document.getElementById('math-keypad');
+      const grid = document.getElementById('mk-grid');
+      const togBtn = document.getElementById('btn-mk-toggle');
+      const sysBtn = document.getElementById('btn-mk-sys');
+      const mkSubmit = document.getElementById('btn-mk-submit');
+      const mainSubmit = document.getElementById('btn-submit-answer');
+      if (!kp || !grid) return;
+
+      const inGame = !!document.getElementById('screen-game')?.classList.contains('active');
+      const inLogin = !!document.getElementById('screen-test-login')?.classList.contains('active');
+      if (!inGame && !inLogin) {
+        kp.style.display = 'none';
+        document.body.style.paddingBottom = '';
+        return;
+      }
+
+      if (mkSubmit) {
+        mkSubmit.textContent = inLogin ? 'Test starten ▶' : (mainSubmit ? mainSubmit.textContent : 'Weiter ➔');
+      }
+      const mkDefer = document.getElementById('btn-mk-defer');
+      const mainDefer = document.getElementById('btn-defer-task');
+      if (mkDefer && mainDefer) {
+        mkDefer.style.display = (inGame && mainDefer.style.display !== 'none') ? 'inline-flex' : 'none';
+      }
+      const mkNote = document.getElementById('btn-mk-note');
+      if (mkNote) {
+        mkNote.style.display = inGame ? 'inline-flex' : 'none';
+      }
+      kp.style.display = 'block';
+      const showGrid = mathKeypadOpen && !useSystemKeyboard;
+      grid.style.display = showGrid ? 'grid' : 'none';
+      if (togBtn) {
+        togBtn.innerHTML = showGrid
+          ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="12" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h8"/><path d="M9 19l3 3 3-3"/></svg>'
+          : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="20" height="12" rx="2"/><path d="M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 16h8"/><path d="M9 5l3-3 3 3"/></svg>';
+        togBtn.title = showGrid ? 'Tastatur minimieren' : 'Mathe-Tastatur einblenden';
+      }
+      if (sysBtn) {
+        sysBtn.style.display = (activeMathInput || inLogin) ? 'inline-block' : 'none';
+        sysBtn.classList.toggle('active', useSystemKeyboard);
+      }
+      const scratchEl = document.getElementById('scratch-text');
+      [activeMathInput, scratchEl].forEach(inp => {
+        if (!inp) return;
+        if (!useSystemKeyboard && isTouchDeviceForKeypad) {
+          inp.setAttribute('inputmode', 'none');
+        } else if (inp.tagName === 'TEXTAREA') {
+          inp.setAttribute('inputmode', 'text');
+        } else {
+          inp.setAttribute('inputmode', 'numeric');
+        }
+      });
+      document.body.style.paddingBottom = showGrid ? '148px' : '54px';
+    }
+
+    function updateMathKeypadForLogin() {
+      activeMathInput = document.getElementById('test-code-input');
+      useSystemKeyboard = false;
+      mathKeypadOpen = isTouchDeviceForKeypad;
+      applyMathKeypadLayout();
+    }
+
+    let keypadInitializedForGame = false;
+
+    function hideMathKeypad() {
+      activeMathInput = null;
+      keypadInitializedForGame = false;
+      const kp = document.getElementById('math-keypad');
+      if (kp) kp.style.display = 'none';
+      document.body.style.paddingBottom = '';
+    }
+
+    function updateMathKeypadForTask(task) {
+      if (!task) {
+        hideMathKeypad();
+        return;
+      }
+      if (task.type === 'input') {
+        activeMathInput = document.getElementById('mc-text-input');
+      } else if (task.type === 'freetext') {
+        activeMathInput = document.getElementById('mc-freetext-input');
+      } else if (task.type === 'mc') {
+        activeMathInput = null;
+      } else {
+        activeMathInput = document.getElementById('user-input');
+      }
+      if (!keypadInitializedForGame) {
+        const pref = !isTestMode ? (document.getElementById('offline-keypad-pref')?.value || 'auto') : 'auto';
+        if (pref === 'keypad') {
+          mathKeypadOpen = (task.type === 'mc') ? false : true;
+          useSystemKeyboard = false;
+        } else if (pref === 'system') {
+          mathKeypadOpen = false;
+          useSystemKeyboard = true;
+        } else {
+          mathKeypadOpen = (task.type === 'mc') ? false : isTouchDeviceForKeypad;
+          useSystemKeyboard = false;
+        }
+        keypadInitializedForGame = true;
+      }
+      if (mathKeypadOpen) {
+        useSystemKeyboard = false;
+      }
+      applyMathKeypadLayout();
+      if (activeMathInput && activeMathInput.tagName !== 'TEXTAREA') {
+        setTimeout(() => {
+          try { activeMathInput.focus(); } catch (e) { }
+        }, 35);
+      }
+    }
+
+    function handleMathKey(key) {
+      if (key === 'minimize') {
+        mathKeypadOpen = false;
+        applyMathKeypadLayout();
+        if (isTouchDeviceForKeypad && activeMathInput) {
+          try { activeMathInput.blur(); } catch (e) { }
+        }
+        return;
+      }
+      const focused = document.activeElement;
+      const targetEl = (focused && (focused.id === 'scratch-text' || focused.id === 'mc-freetext-input' || focused.id === 'mc-text-input' || focused.id === 'user-input' || focused.id === 'test-code-input'))
+        ? focused
+        : activeMathInput;
+      if (!targetEl) return;
+      const el = targetEl;
+      const val = el.value || '';
+      const start = (typeof el.selectionStart === 'number') ? el.selectionStart : val.length;
+      const end = (typeof el.selectionEnd === 'number') ? el.selectionEnd : val.length;
+
+      if (key === 'left') {
+        const pos = Math.max(0, start - 1);
+        el.focus();
+        try { el.setSelectionRange(pos, pos); } catch (e) { }
+        return;
+      }
+      if (key === 'right') {
+        const pos = Math.min(val.length, end + 1);
+        el.focus();
+        try { el.setSelectionRange(pos, pos); } catch (e) { }
+        return;
+      }
+      if (key === 'backspace') {
+        if (start !== end) {
+          el.value = val.slice(0, start) + val.slice(end);
+          el.focus();
+          try { el.setSelectionRange(start, start); } catch (e) { }
+        } else if (start > 0) {
+          el.value = val.slice(0, start - 1) + val.slice(end);
+          el.focus();
+          try { el.setSelectionRange(start - 1, start - 1); } catch (e) { }
+        }
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        return;
+      }
+      el.value = val.slice(0, start) + key + val.slice(end);
+      const nextPos = start + key.length;
+      el.focus();
+      try { el.setSelectionRange(nextPos, nextPos); } catch (e) { }
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function initMathKeypad() {
+      const kp = document.getElementById('math-keypad');
+      if (!kp || kp.dataset.bound === '1') return;
+      kp.dataset.bound = '1';
+
+      const comboPopup = document.getElementById('mk-combo-popup');
+      let comboTimer = null;
+      let comboOpened = false;
+      let comboOpenedViaHold = false;
+      let suppressNextOptClick = false;
+      let comboSuppressClick = false;
+      let activeComboBtn = null;
+
+      function closeComboPopup() {
+        clearTimeout(comboTimer);
+        comboTimer = null;
+        comboOpened = false;
+        comboOpenedViaHold = false;
+        activeComboBtn = null;
+        if (comboPopup) {
+          comboPopup.style.display = 'none';
+          comboPopup.querySelectorAll('.mk-combo-opt').forEach(o => o.classList.remove('active'));
+        }
+      }
+
+      function openComboPopup(btn, viaHold = false) {
+        if (!comboPopup || !btn) return;
+        const raw = btn.getAttribute('data-mk-combo') || '';
+        const items = raw.split(',').map(s => s.trim()).filter(Boolean);
+        if (items.length === 0) return;
+        comboPopup.innerHTML = '';
+        items.forEach((ch, idx) => {
+          const opt = document.createElement('button');
+          opt.type = 'button';
+          opt.className = 'mk-combo-opt' + (idx === 0 ? ' active' : '');
+          opt.setAttribute('data-ch', ch);
+          opt.textContent = ch === '*' ? '·' : (ch === '-' ? '−' : ch);
+          opt.addEventListener('mousedown', (e) => e.preventDefault());
+          opt.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (suppressNextOptClick) {
+              suppressNextOptClick = false;
+              return;
+            }
+            handleMathKey(ch);
+            closeComboPopup();
+          });
+          comboPopup.appendChild(opt);
+        });
+        comboPopup.style.display = 'flex';
+        const r = btn.getBoundingClientRect();
+        const pw = comboPopup.offsetWidth || 240;
+        const ph = comboPopup.offsetHeight || 48;
+        const left = Math.max(8, Math.min(window.innerWidth - pw - 8, r.left + r.width / 2 - pw / 2));
+        const top = Math.max(8, r.top - ph - 8);
+        comboPopup.style.left = left + 'px';
+        comboPopup.style.top = top + 'px';
+        comboOpened = true;
+        comboOpenedViaHold = viaHold;
+        activeComboBtn = btn;
+      }
+
+      function highlightComboAtPoint(x, y) {
+        if (!comboOpened || !comboPopup) return null;
+        let hit = null;
+        comboPopup.querySelectorAll('.mk-combo-opt').forEach(opt => {
+          const r = opt.getBoundingClientRect();
+          const inside = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+          opt.classList.toggle('active', inside);
+          if (inside) hit = opt;
+        });
+        return hit;
+      }
+
+      kp.querySelectorAll('.mk-key').forEach(btn => {
+        btn.addEventListener('mousedown', (e) => e.preventDefault());
+        const comboAttr = btn.getAttribute('data-mk-combo');
+        if (comboAttr) {
+          btn.addEventListener('pointerdown', (e) => {
+            if (e.button === 2) return;
+            e.preventDefault();
+            comboSuppressClick = false;
+            clearTimeout(comboTimer);
+            comboTimer = setTimeout(() => {
+              comboSuppressClick = true;
+              openComboPopup(btn, true);
+            }, 220);
+          });
+          btn.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            comboSuppressClick = true;
+            if (comboOpened && activeComboBtn === btn) {
+              closeComboPopup();
+            } else {
+              openComboPopup(btn, false);
+            }
+          });
+          btn.addEventListener('click', (e) => {
+            if (comboSuppressClick) {
+              e.preventDefault();
+              comboSuppressClick = false;
+              return;
+            }
+            if (btn.getAttribute('data-mk-open-on-tap') === '1') {
+              e.preventDefault();
+              if (comboOpened && activeComboBtn === btn) {
+                closeComboPopup();
+              } else {
+                openComboPopup(btn, false);
+              }
+              return;
+            }
+            handleMathKey(btn.getAttribute('data-mk'));
+          });
+        } else {
+          btn.addEventListener('click', () => handleMathKey(btn.getAttribute('data-mk')));
+        }
+      });
+
+      document.addEventListener('pointermove', (e) => {
+        if (comboOpened) highlightComboAtPoint(e.clientX, e.clientY);
+      });
+      document.addEventListener('pointerup', (e) => {
+        if (comboTimer) {
+          clearTimeout(comboTimer);
+          comboTimer = null;
+        }
+        if (comboOpened) {
+          if (comboOpenedViaHold) {
+            const hit = highlightComboAtPoint(e.clientX, e.clientY);
+            if (hit) {
+              suppressNextOptClick = true;
+              setTimeout(() => { suppressNextOptClick = false; }, 120);
+              handleMathKey(hit.getAttribute('data-ch'));
+              closeComboPopup();
+              return;
+            }
+          }
+          if (activeComboBtn && !activeComboBtn.contains(e.target) && !comboPopup?.contains(e.target)) {
+            closeComboPopup();
+          }
+        }
+      });
+      document.addEventListener('pointercancel', closeComboPopup);
+      document.addEventListener('pointerdown', (e) => {
+        if (comboOpened && comboPopup && !comboPopup.contains(e.target) && (!activeComboBtn || !activeComboBtn.contains(e.target))) {
+          closeComboPopup();
+        }
+      });
+      const togBtn = document.getElementById('btn-mk-toggle');
+      if (togBtn) {
+        togBtn.addEventListener('mousedown', (e) => e.preventDefault());
+        togBtn.addEventListener('click', () => {
+          const nextOpen = !(mathKeypadOpen && !useSystemKeyboard);
+          useSystemKeyboard = false;
+          mathKeypadOpen = nextOpen;
+          applyMathKeypadLayout();
+          if (activeMathInput) {
+            if (isTouchDeviceForKeypad) {
+              activeMathInput.blur();
+              if (nextOpen) {
+                setTimeout(() => { try { activeMathInput.focus(); } catch (e) { } }, 40);
+              }
+            } else {
+              activeMathInput.focus();
+            }
+          }
+        });
+      }
+      const sysBtn = document.getElementById('btn-mk-sys');
+      if (sysBtn) {
+        sysBtn.addEventListener('mousedown', (e) => e.preventDefault());
+        sysBtn.addEventListener('click', () => {
+          useSystemKeyboard = !useSystemKeyboard;
+          if (useSystemKeyboard) mathKeypadOpen = false;
+          applyMathKeypadLayout();
+          if (activeMathInput) {
+            activeMathInput.blur();
+            setTimeout(() => { try { activeMathInput.focus(); } catch (e) { } }, 40);
+          }
+        });
+      }
+      const mkNote = document.getElementById('btn-mk-note');
+      if (mkNote) {
+        mkNote.addEventListener('mousedown', (e) => e.preventDefault());
+        mkNote.addEventListener('click', () => {
+          const origNoteBtn = document.getElementById('btn-toggle-scratchpad');
+          if (origNoteBtn) origNoteBtn.click();
+        });
+      }
+      const mkDefer = document.getElementById('btn-mk-defer');
+      if (mkDefer) {
+        mkDefer.addEventListener('mousedown', (e) => e.preventDefault());
+        mkDefer.addEventListener('click', () => {
+          const mainDefer = document.getElementById('btn-defer-task');
+          if (mainDefer) mainDefer.click();
+        });
+      }
+      const mkSubmit = document.getElementById('btn-mk-submit');
+      if (mkSubmit) {
+        mkSubmit.addEventListener('mousedown', (e) => e.preventDefault());
+        mkSubmit.addEventListener('click', () => {
+          if (document.getElementById('screen-test-login')?.classList.contains('active')) {
+            startTestWithCode();
+          } else {
+            submitAnswer();
+          }
+        });
+      }
+      const offlinePrefSel = document.getElementById('offline-keypad-pref');
+      if (offlinePrefSel) {
+        try {
+          const savedPref = sessionStorage.getItem('matheheld_offline_keypad_pref');
+          if (savedPref && ['auto', 'keypad', 'system'].includes(savedPref)) {
+            offlinePrefSel.value = savedPref;
+          }
+        } catch (e) { }
+        offlinePrefSel.addEventListener('change', () => {
+          try { sessionStorage.setItem('matheheld_offline_keypad_pref', offlinePrefSel.value); } catch (e) { }
+        });
+      }
+      if (document.getElementById('screen-test-login')?.classList.contains('active')) {
+        updateMathKeypadForLogin();
+      }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initMathKeypad);
+    } else {
+      initMathKeypad();
+    }
+
+    function setLetterComboSymbols(symbols) {
+      const btn = document.getElementById('mk-letter-combo-btn');
+      if (!btn || !Array.isArray(symbols) || symbols.length === 0) return;
+      btn.setAttribute('data-mk-combo', symbols.join(','));
+    }
+
+    function setMathComboSymbols(symbols) {
+      const btn = document.getElementById('mk-math-combo-btn');
+      if (!btn || !Array.isArray(symbols) || symbols.length === 0) return;
+      btn.setAttribute('data-mk-combo', symbols.join(','));
+    }
+
+    (function loadKeypadConfigFromServer() {
+      const base = apiUrlParam || homeApiUrl || '';
+      if (!base) return;
+      fetch(`${base}?action=keypad_config`)
+        .then(r => r.json())
+        .then(d => {
+          if (d && d.ok) {
+            if (Array.isArray(d.symbols)) setLetterComboSymbols(d.symbols);
+            if (Array.isArray(d.math_symbols)) setMathComboSymbols(d.math_symbols);
+          }
+        })
+        .catch(() => { });
+    })();
+
     initHomeMode();
   </script>
+
+  <!-- KOMPAKTE MATHE-TASTATUR (UNTERER BILDSCHIRMRAND) -->
+  <div id="math-keypad" class="no-print">
+    <div class="mk-inner">
+      <div class="mk-grid" id="mk-grid">
+        <button type="button" class="mk-key" data-mk="1">1</button>
+        <button type="button" class="mk-key" data-mk="2">2</button>
+        <button type="button" class="mk-key" data-mk="3">3</button>
+        <button type="button" class="mk-key" data-mk="4">4</button>
+        <button type="button" class="mk-key" data-mk="5">5</button>
+        <button type="button" class="mk-key" data-mk=",">,</button>
+        <button type="button" class="mk-key mk-key-combo" data-mk="/" data-mk-combo="+,-,*,/,(,),^,="
+          data-mk-open-on-tap="1" title="Rechenzeichen, Potenz &amp; =: + − · / ( ) ^ =">+ − · ^
+          <span class="mk-key-combo-hint">▾</span>
+        </button>
+        <button type="button" class="mk-key mk-key-fn" data-mk="backspace" title="Löschen">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 5H9l-7 7 7 7h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z" />
+            <line x1="18" y1="9" x2="12" y2="15" />
+            <line x1="12" y1="9" x2="18" y2="15" />
+          </svg>
+        </button>
+        <button type="button" class="mk-key mk-key-fn" data-mk="minimize" title="Tastatur minimieren">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="12" rx="2" />
+            <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h8" />
+            <path d="M9 19l3 3 3-3" />
+          </svg>
+        </button>
+
+        <button type="button" class="mk-key" data-mk="6">6</button>
+        <button type="button" class="mk-key" data-mk="7">7</button>
+        <button type="button" class="mk-key" data-mk="8">8</button>
+        <button type="button" class="mk-key" data-mk="9">9</button>
+        <button type="button" class="mk-key" data-mk="0">0</button>
+        <button type="button" class="mk-key mk-key-combo" id="mk-math-combo-btn" data-mk="π"
+          data-mk-combo="π,f(x),√,α,β,γ,²,³,≈" data-mk-open-on-tap="1"
+          title="Mathematische Zeichen: π f(x) √ α β γ ² ³ ≈">π √ α
+          <span class="mk-key-combo-hint">▾</span>
+        </button>
+        <button type="button" class="mk-key mk-key-combo" id="mk-letter-combo-btn" data-mk="x"
+          data-mk-combo="a,b,c,d,x,y,z,u,A,π,f(x)" data-mk-open-on-tap="1" title="Buchstaben &amp; Terme auswählen">a b
+          x y
+          <span class="mk-key-combo-hint">▾</span>
+        </button>
+        <button type="button" class="mk-key mk-key-fn" data-mk="left" title="Cursor links">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <button type="button" class="mk-key mk-key-fn" data-mk="right" title="Cursor rechts">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+      </div>
+      <div class="mk-footer">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" class="mk-toggle-btn" id="btn-mk-toggle"
+            title="Mathe-Tastatur ein-/ausblenden"></button>
+          <button type="button" class="mk-sys-btn" id="btn-mk-sys"
+            title="Normale iPad-/Systemtastatur verwenden">Systemtastatur</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" class="mk-sys-btn" id="btn-mk-note" title="Notiz / Schmierblatt ein-/ausklappen"
+            style="padding:5px 10px; font-size:0.84rem;">📝 Notiz</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <button type="button" class="btn btn-secondary" id="btn-mk-defer"
+            style="display:none; padding: 6px 12px; font-size: 0.88rem; box-shadow: 0 3px 0 #cbd5e1;">Überspringen
+            ⏭️</button>
+          <button type="button" class="btn btn-green" id="btn-mk-submit"
+            style="padding: 6px 16px; font-size: 0.94rem; box-shadow: 0 3px 0 #15803d;">Weiter ➔</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="mk-combo-popup" class="no-print"></div>
 </body>
 
 </html>
