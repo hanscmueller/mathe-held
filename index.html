@@ -6,8 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Mathe-Held">
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#3b82f6">
   <title>Mathe-Held: Rechen-Trainer</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -1077,7 +1083,7 @@
     </button>
 
     <header>
-      <h1>🧮 Mathe-Held</h1>
+      <h1><img src="assets/icon-192.png" alt="" style="width:38px; height:38px; border-radius:10px; box-shadow:0 2px 6px rgba(37,99,235,0.25);"> Mathe-Held</h1>
       <p class="subtitle" id="global-subtitle">Der smarte Rechen-Trainer</p>
     </header>
 
@@ -1171,7 +1177,8 @@
         </div>
       </div>
 
-      <div style="margin-top: 14px; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.92rem; color: #475569; font-weight: 600;">
+      <div
+        style="margin-top: 14px; display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.92rem; color: #475569; font-weight: 600;">
         <span>⌨️ Tastatur für diese Sitzung:</span>
         <select id="offline-keypad-pref"
           style="padding: 6px 10px; border-radius: 10px; border: 2px solid #cbd5e1; font-size: 0.9rem; font-weight: 700; color: #1e293b; background: #fff;">
@@ -3957,8 +3964,8 @@
         : (hasMixed
           ? `${formatPoints(correct)} von ${total} Punkten`
           : `${correct} von ${total} richtig`);
-      [screenModules, screenGame, screenSummary, screenStats, screenTestLogin].forEach(s => s.classList.remove('active'));
-      screenTestDone.classList.add('active');
+      showScreen('screen-test-done');
+      if (typeof hideMathKeypad === 'function') hideMathKeypad();
 
       await sendTestResult();
     }
