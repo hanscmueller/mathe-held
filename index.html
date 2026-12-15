@@ -927,7 +927,7 @@
 
     .mk-grid {
       display: grid;
-      grid-template-columns: repeat(9, 1fr);
+      grid-template-columns: repeat(10, 1fr);
       grid-template-rows: repeat(2, 42px);
       gap: 5px;
       margin-bottom: 6px;
@@ -1469,7 +1469,7 @@
     <div
       style="background: #fff; border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
       <div id="scratch-overlay-task"
-        style="font-size: 0.95rem; font-weight: 700; color: #1e293b; flex: 1; min-width: 200px; text-align: left;">
+        style="font-size: 0.95rem; font-weight: 400; color: #1e293b; flex: 1; min-width: 200px; text-align: left;">
       </div>
       <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
         <span id="scratch-overlay-timer" class="badge"
@@ -1496,8 +1496,8 @@
           🧹 Löschen
         </button>
         <button type="button" id="btn-scratch-close-ov"
-          style="padding: 6px 14px; border-radius: 8px; border: 1px solid #16a34a; background: #22c55e; color: #fff; font-size: 0.9rem; font-weight: 700; cursor: pointer;">
-          ✓ Fertig
+          style="padding: 6px 11px; border-radius: 8px; border: 1px solid #93c5fd; background: #eff6ff; color: #1d4ed8; font-size: 0.86rem; font-weight: 700; cursor: pointer;">
+          ⤡ Verkleinern
         </button>
       </div>
     </div>
@@ -3053,6 +3053,7 @@
     let isTestMode = false;
     let isTestRunning = false;
     let testCode = '';
+    let testStudentName = '';
     let testModuleTitle = '';
     let testHideScore = false;
     let testHasPending = false;
@@ -3072,6 +3073,7 @@
       try {
         localStorage.setItem(testStorageKey, JSON.stringify({
           code: testCode,
+          studentName: testStudentName,
           moduleId: selectedModuleId,
           moduleTitle: testModuleTitle,
           hideScore: testHideScore,
@@ -3163,17 +3165,21 @@
       }
       banner.style.display = 'flex';
       document.body.style.paddingTop = '34px';
+      const infoParts = [];
+      if (testStudentName) infoParts.push(testStudentName);
+      if (testCode) infoParts.push(`PIN: ${testCode}`);
+      const infoSuffix = infoParts.length ? ` • ${infoParts.join(' • ')}` : '';
       if (isSplitViewActive) {
         banner.style.background = '#ef4444';
-        banner.textContent = testTabSwitches > 0
+        banner.textContent = (testTabSwitches > 0
           ? `🔴 SPLITSCREEN / VERLASSEN (${testTabSwitches}×)`
-          : '🔴 SPLITSCREEN ERKANNT';
+          : '🔴 SPLITSCREEN ERKANNT') + infoSuffix;
       } else if (testTabSwitches > 0) {
         banner.style.background = '#ef4444';
-        banner.textContent = `🔴 TAB / APP VERLASSEN (${testTabSwitches}×)`;
+        banner.textContent = `🔴 TAB / APP VERLASSEN (${testTabSwitches}×)${infoSuffix}`;
       } else {
         banner.style.background = '#22c55e';
-        banner.textContent = '🟢 TEST AKTIV';
+        banner.textContent = `🟢 TEST AKTIV${infoSuffix}`;
       }
     }
 
@@ -3259,6 +3265,7 @@
           const saved = JSON.parse(savedRaw);
           if (saved && saved.code && Array.isArray(saved.tasks)) {
             testCode = saved.code;
+            testStudentName = saved.studentName || '';
             selectedModuleId = saved.moduleId;
             testModuleTitle = saved.moduleTitle || '';
             testHideScore = !!saved.hideScore;
@@ -3380,6 +3387,7 @@
       const tasksHtml = details.map(d => {
         const dPts = fmtNum((parseFloat(d.points ?? 0) || 0) + (parseFloat(d.bonus ?? 0) || 0));
         const dMax = fmtNum(d.maxPoints ?? 1);
+        const dNochPrefix = d.noch ? 'noch ' : '';
         const ok = !!d.isCorrect;
         const isFreetext = d.type === 'freetext';
         const isNotAttempted = !!d.notAttempted;
@@ -3422,7 +3430,7 @@
                     <div style="font-size:0.76rem; margin-top:2px;">${ansBlock}${noteHtml}</div>
                   </div>
                   <div class="sr-task-right">
-                    <div style="white-space:nowrap; font-weight:700; text-align:right; color:${ptsColor};">${statusIcon} ${dPts}/${dMax}</div>
+                    <div style="white-space:nowrap; font-weight:700; text-align:right; color:${ptsColor};">${statusIcon} ${dNochPrefix}${dPts}/${dMax}</div>
                     <div style="font-size:0.76rem; margin-top:2px; color:#b91c1c;">${cmtBlock}${sampleBlock}${pendBlock}</div>
                   </div>
                 </div>
@@ -3489,7 +3497,7 @@
             <div class="sr-task">
               <div class="sr-task-row">
                 <div class="sr-task-left"><span style="font-size:1.3em; font-weight:800; color:#1e293b;">${parseInt(d.nr, 10) || 0}.</span> <span style="color:#334155;">${qHtml}</span></div>
-                <div class="sr-task-right" style="white-space:nowrap; font-weight:700; text-align:right; color:${ptsColor};">${statusIcon} ${dPts}/${dMax}</div>
+                <div class="sr-task-right" style="white-space:nowrap; font-weight:700; text-align:right; color:${ptsColor};">${statusIcon} ${dNochPrefix}${dPts}/${dMax}</div>
               </div>
               ${bodyHtml}
             </div>`;
@@ -3584,6 +3592,7 @@
         }
 
         testCode = code;
+        testStudentName = data.student_name || '';
         testCodeInput.value = '';
         selectedModuleId = data.module_id;
         testModuleTitle = data.module_title || '';
@@ -3592,6 +3601,9 @@
         }
         if (Array.isArray(data.keypad_math_symbols) && data.keypad_math_symbols.length > 0 && typeof setMathComboSymbols === 'function') {
           setMathComboSymbols(data.keypad_math_symbols);
+        }
+        if (Array.isArray(data.keypad_unit_symbols) && data.keypad_unit_symbols.length > 0 && typeof setUnitComboSymbols === 'function') {
+          setUnitComboSymbols(data.keypad_unit_symbols);
         }
         testHideScore = !!data.hide_score;
         testDurationSec = data.duration_sec || 180;
@@ -4357,6 +4369,16 @@
         try { el.setSelectionRange(pos, pos); } catch (e) { }
         return;
       }
+      if (key === 'enter') {
+        if (el.tagName === 'TEXTAREA') {
+          el.value = val.slice(0, start) + '\n' + val.slice(end);
+          const nextPos = start + 1;
+          el.focus();
+          try { el.setSelectionRange(nextPos, nextPos); } catch (e) { }
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        return;
+      }
       if (key === 'backspace') {
         if (start !== end) {
           el.value = val.slice(0, start) + val.slice(end);
@@ -4620,6 +4642,12 @@
       btn.setAttribute('data-mk-combo', symbols.join(','));
     }
 
+    function setUnitComboSymbols(symbols) {
+      const btn = document.getElementById('mk-unit-combo-btn');
+      if (!btn || !Array.isArray(symbols) || symbols.length === 0) return;
+      btn.setAttribute('data-mk-combo', symbols.join(','));
+    }
+
     (function loadKeypadConfigFromServer() {
       const base = apiUrlParam || homeApiUrl || '';
       if (!base) return;
@@ -4629,6 +4657,7 @@
           if (d && d.ok) {
             if (Array.isArray(d.symbols)) setLetterComboSymbols(d.symbols);
             if (Array.isArray(d.math_symbols)) setMathComboSymbols(d.math_symbols);
+            if (Array.isArray(d.unit_symbols)) setUnitComboSymbols(d.unit_symbols);
           }
         })
         .catch(() => { });
@@ -4647,6 +4676,13 @@
         <button type="button" class="mk-key" data-mk="4">4</button>
         <button type="button" class="mk-key" data-mk="5">5</button>
         <button type="button" class="mk-key" data-mk=",">,</button>
+        <button type="button" class="mk-key mk-key-fn" data-mk="enter" title="Neue Zeile (Enter)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 10 4 15 9 20" />
+            <path d="M20 4v7a4 4 0 0 1-4 4H4" />
+          </svg>
+        </button>
         <button type="button" class="mk-key mk-key-combo" data-mk="/" data-mk-combo="+,-,*,/,(,),^,="
           data-mk-open-on-tap="1" title="Rechenzeichen, Potenz &amp; =: + − · / ( ) ^ =">+ − · ^
           <span class="mk-key-combo-hint">▾</span>
@@ -4676,6 +4712,10 @@
         <button type="button" class="mk-key mk-key-combo" id="mk-math-combo-btn" data-mk="π"
           data-mk-combo="π,f(x),√,α,β,γ,²,³,≈" data-mk-open-on-tap="1"
           title="Mathematische Zeichen: π f(x) √ α β γ ² ³ ≈">π √ α
+          <span class="mk-key-combo-hint">▾</span>
+        </button>
+        <button type="button" class="mk-key mk-key-combo" id="mk-unit-combo-btn" data-mk="cm" data-mk-combo="m,cm"
+          data-mk-open-on-tap="1" title="Einheiten auswählen">m cm
           <span class="mk-key-combo-hint">▾</span>
         </button>
         <button type="button" class="mk-key mk-key-combo" id="mk-letter-combo-btn" data-mk="x"
